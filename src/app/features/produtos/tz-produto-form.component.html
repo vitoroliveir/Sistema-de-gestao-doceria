@@ -1,0 +1,9 @@
+<tz-cartao titulo="Novo produto">
+  <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+    <label>Nome<input name="nome" ng-model="$ctrl.p.nome" placeholder="Brownie – caixa com 6" required></label>
+    <label>Preço de venda (R$)<input name="preco" type="number" step="any" min="0" ng-model="$ctrl.p.preco" required></label>
+    <label>Unidades por receita<input name="rend" type="number" step="any" min="1" ng-model="$ctrl.p.rend"></label>
+    <label class="full">Observação (opcional)<textarea name="observacao" ng-model="$ctrl.p.observacao" rows="3" maxlength="500" placeholder="Detalhes ou instruções sobre este produto"></textarea></label>
+    <button class="p" ng-disabled="$ctrl.f.$invalid">Salvar produto</button>
+  </form>
+</tz-cartao>

@@ -1,0 +1,18 @@
+<tz-cartao>
+  <details>
+    <summary><b>+ Novo item</b></summary>
+    <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+      <label>Nome<input name="nome" ng-model="$ctrl.n.nome" required></label>
+      <label>Marca<input name="marca" ng-model="$ctrl.n.marca"></label>
+      <label>Tipo<select name="tipo" ng-model="$ctrl.n.tipo"><option>Ingrediente</option><option>Embalagem</option><option>Material</option></select></label>
+      <label>Unidade<select name="un" ng-model="$ctrl.n.un"><option>g</option><option>ml</option><option>un</option></select></label>
+      <label>Estoque mínimo<input name="min" type="number" step="any" ng-model="$ctrl.n.min"></label>
+      <label>Alérgenos (separe por vírgula)<input name="alerg" ng-model="$ctrl.n.alerg"></label>
+      <label>Quantidade em estoque<input name="qini" type="number" step="any" ng-model="$ctrl.n.qini"></label>
+      <label>Valor total pago (R$)<input name="vini" type="number" step="any" ng-model="$ctrl.n.vini"></label>
+      <label>Validade<input name="vlini" br-date ng-model="$ctrl.n.vlini" placeholder="dd/mm/aaaa"></label>
+      <label class="chk"><input name="vegano" type="checkbox" ng-model="$ctrl.n.vegano"> Vegano</label>
+      <button class="p" ng-disabled="$ctrl.f.$invalid">Salvar item</button>
+    </form>
+  </details>
+</tz-cartao>

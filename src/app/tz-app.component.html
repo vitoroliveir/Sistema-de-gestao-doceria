@@ -1,0 +1,25 @@
+<button class="s theme-toggle login-theme-toggle" type="button" ng-if="$ctrl.auth.ready && !$ctrl.auth.user" ng-click="$ctrl.alternarTema()" aria-label="Alternar tema">
+  <span aria-hidden="true">{{ $ctrl.tema === 'dark' ? '☀' : '☾' }}</span>{{ $ctrl.tema === 'dark' ? 'Modo claro' : 'Modo escuro' }}
+</button>
+<header ng-if="$ctrl.auth.user">
+  <tz-cabecalho nome="$ctrl.auth.perfil.nome" papel="$ctrl.auth.perfil.papel" cargo="$ctrl.auth.perfil.cargo" tema="$ctrl.tema" on-tema="$ctrl.alternarTema()" on-sair="$ctrl.sair()"></tz-cabecalho>
+  <tz-menu itens="$ctrl.itens" atual="$ctrl.atual()"></tz-menu>
+</header>
+<main>
+  <tz-aviso></tz-aviso>
+  <section class="boot-screen" ng-if="!$ctrl.auth.ready" role="status" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-brand"><span class="boot-mark">T</span><span><b>Taiste</b><small>GESTÃO DA SUA DOCERIA</small></span></div>
+      <div class="boot-message"><span class="boot-spinner" aria-hidden="true"></span><div><b>Preparando seu espaço</b><p>Estamos conectando sua conta e organizando seus dados.</p></div></div>
+      <div class="boot-progress" aria-hidden="true"><i></i></div>
+      <small class="boot-caption">Isso pode levar alguns instantes.</small>
+    </div>
+  </section>
+  <div ng-if="$ctrl.auth.ready" ng-view></div>
+</main>
+<footer class="app-footer" ng-if="$ctrl.auth.ready">
+  <div class="footer-inner">
+    <a class="footer-brand" href="#!/" aria-label="Taiste, início"><span class="footer-mark">T</span><span><b>Taiste</b><small>Gestão da doceria</small></span></a>
+    <div class="footer-meta"><span>Organização para cuidar melhor do seu negócio.</span><small>© {{ $ctrl.anoAtual }} Taiste</small></div>
+  </div>
+</footer>

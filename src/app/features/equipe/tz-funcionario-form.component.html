@@ -1,0 +1,11 @@
+<tz-cartao titulo="Novo funcionário">
+  <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+    <label>Nome<input name="nome" ng-model="$ctrl.n.nome" required></label>
+    <label>Função<input name="cargo" ng-model="$ctrl.n.cargo" placeholder="ex.: confeiteira"></label>
+    <label>E-mail<input name="email" type="email" ng-model="$ctrl.n.email" required></label>
+    <label>Senha inicial<input name="senha" type="password" minlength="6" ng-model="$ctrl.n.senha" required></label>
+    <div class="full"><b>O que esta pessoa pode acessar</b></div>
+    <label class="chk" ng-repeat="p in $ctrl.perms"><input type="checkbox" ng-model="$ctrl.n.perms[p[0]]"> {{ p[1] }}</label>
+    <button class="p" ng-disabled="$ctrl.f.$invalid">Criar funcionário</button>
+  </form>
+</tz-cartao>

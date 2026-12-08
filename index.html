@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('taiste-tema')==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
+  <title>Taiste – Gestão</title>
+  <link rel="icon" type="image/svg+xml" href="src/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Jost:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="src/styles/base.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/themes.css">
+</head>
+<body>
+  <tz-app></tz-app>
+
+  <!-- AngularJS local: estes arquivos também são publicados pelo Firebase Hosting. -->
+  <script src="src/vendor/angular.min.js"></script>
+  <script src="src/vendor/angular-route.min.js"></script>
+  <script src="src/vendor/angular-locale_pt-br.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="src/config/firebase-config.js"></script>
+  <!-- scripts:inicio (gerado por "npm run index") -->
+  <script src="src/app/core/core.module.js"></script>
+  <script src="src/app/core/aviso.service.js"></script>
+  <script src="src/app/core/firebase.factory.js"></script>
+  <script src="src/app/core/util.service.js"></script>
+  <script src="src/app/auth/auth.module.js"></script>
+  <script src="src/app/auth/auth.service.js"></script>
+  <script src="src/app/auth/equipe.service.js"></script>
+  <script src="src/app/auth/guard.service.js"></script>
+  <script src="src/app/data/data.module.js"></script>
+  <script src="src/app/data/alertas.service.js"></script>
+  <script src="src/app/data/data.service.js"></script>
+  <script src="src/app/data/db.service.js"></script>
+  <script src="src/app/data/estoque.service.js"></script>
+  <script src="src/app/ui/ui.module.js"></script>
+  <script src="src/app/ui/br-date.directive.js"></script>
+  <script src="src/app/ui/datas.filter.js"></script>
+  <script src="src/app/ui/tz-aviso.component.js"></script>
+  <script src="src/app/ui/tz-cartao.component.js"></script>
+  <script src="src/app/ui/tz-etiqueta.component.js"></script>
+  <script src="src/app/layout/layout.module.js"></script>
+  <script src="src/app/layout/tz-cabecalho.component.js"></script>
+  <script src="src/app/layout/tz-menu.component.js"></script>
+  <script src="src/app/features/encomendas/encomendas.module.js"></script>
+  <script src="src/app/features/encomendas/encomendas-page.component.js"></script>
+  <script src="src/app/features/encomendas/encomendas.vm.service.js"></script>
+  <script src="src/app/features/encomendas/order-board.directive.js"></script>
+  <script src="src/app/features/encomendas/producao.service.js"></script>
+  <script src="src/app/features/encomendas/tz-encomenda-form.component.js"></script>
+  <script src="src/app/features/encomendas/tz-encomenda-lista.component.js"></script>
+  <script src="src/app/features/equipe/equipe.module.js"></script>
+  <script src="src/app/features/equipe/equipe-page.component.js"></script>
+  <script src="src/app/features/equipe/tz-funcionario-card.component.js"></script>
+  <script src="src/app/features/equipe/tz-funcionario-form.component.js"></script>
+  <script src="src/app/features/estoque/estoque.module.js"></script>
+  <script src="src/app/features/estoque/estoque-page.component.js"></script>
+  <script src="src/app/features/estoque/estoque.vm.service.js"></script>
+  <script src="src/app/features/estoque/tz-entrada-form.component.js"></script>
+  <script src="src/app/features/estoque/tz-insumo-form.component.js"></script>
+  <script src="src/app/features/estoque/tz-insumo-tabela.component.js"></script>
+  <script src="src/app/features/estoque/tz-lotes-tabela.component.js"></script>
+  <script src="src/app/features/estoque/tz-saida-form.component.js"></script>
+  <script src="src/app/features/financeiro/financeiro.module.js"></script>
+  <script src="src/app/features/financeiro/financeiro-page.component.js"></script>
+  <script src="src/app/features/inicio/inicio.module.js"></script>
+  <script src="src/app/features/inicio/inicio-page.component.js"></script>
+  <script src="src/app/features/inicio/tz-alertas-estoque.component.js"></script>
+  <script src="src/app/features/inicio/tz-proximas-encomendas.component.js"></script>
+  <script src="src/app/features/login/login.module.js"></script>
+  <script src="src/app/features/login/login-page.component.js"></script>
+  <script src="src/app/features/login/tz-login-form.component.js"></script>
+  <script src="src/app/features/produtos/produtos.module.js"></script>
+  <script src="src/app/features/produtos/produtos-page.component.js"></script>
+  <script src="src/app/features/produtos/produtos.vm.service.js"></script>
+  <script src="src/app/features/produtos/tz-produto-card.component.js"></script>
+  <script src="src/app/features/produtos/tz-produto-form.component.js"></script>
+  <script src="src/app/app.module.js"></script>
+  <script src="src/app/app.menu.js"></script>
+  <script src="src/app/app.routes.js"></script>
+  <script src="src/app/app.run.js"></script>
+  <script src="src/app/tz-app.component.js"></script>
+  <script src="src/app/app.bootstrap.js"></script>
+  <!-- scripts:fim -->
+</body>
+</html>

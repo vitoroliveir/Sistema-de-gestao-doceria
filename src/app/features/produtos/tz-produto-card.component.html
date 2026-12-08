@@ -1,0 +1,25 @@
+<tz-cartao>
+  <div class="row">
+    <h2>{{ $ctrl.vm.nome }}</h2>
+    <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir()">Excluir</button>
+  </div>
+  <p>Preço {{ $ctrl.vm.preco | currency:'R$ ':2 }} · rende {{ $ctrl.vm.rend | number:2 }} un
+    <span ng-if="$ctrl.verCustos"> · receita inteira {{ $ctrl.vm.custoReceita | currency:'R$ ':2 }} · custo/un {{ $ctrl.vm.custo | currency:'R$ ':2 }} ·
+      <b ng-class="{warn: $ctrl.vm.margem < 0}">margem {{ $ctrl.vm.margem | currency:'R$ ':2 }}</b></span></p>
+  <section class="order-notes" ng-if="$ctrl.vm.observacao"><b>Observação</b><p>{{ $ctrl.vm.observacao }}</p></section>
+  <p ng-if="$ctrl.vm.ficha.length">
+    <tz-etiqueta ng-if="$ctrl.vm.vegano">vegano</tz-etiqueta><tz-etiqueta tipo="alerta" ng-if="!$ctrl.vm.vegano">contém item não vegano</tz-etiqueta>
+    <tz-etiqueta tipo="alerta" ng-repeat="a in $ctrl.vm.alergenos">{{ a }}</tz-etiqueta>
+  </p>
+  <ul>
+    <li ng-repeat="f in $ctrl.vm.ficha track by f.insumoId">{{ f.nome }}:
+      <input type="number" step="any" min="0" class="sm" aria-label="Quantidade" ng-model="f.qtd" ng-blur="$ctrl.alterar(f)" ng-disabled="!$ctrl.podeEditar"> {{ f.un }}
+      <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.remover(f)">Remover</button></li>
+  </ul>
+  <form name="$ctrl.f" ng-if="$ctrl.podeEditar" ng-submit="$ctrl.adicionar()">
+    <label ng-if="$ctrl.insumos.length">Ingrediente da receita<select name="insumo" ng-model="$ctrl.novo.insumoId" ng-options="o.id as o.rotulo for o in $ctrl.insumos"><option value="">Escolha um ingrediente</option></select></label>
+    <div class="select-empty" ng-if="!$ctrl.insumos.length"><b>Nenhum insumo cadastrado</b><span>Cadastre ingredientes no estoque antes de montar a receita.</span></div>
+    <label>Quantidade<input name="qtd" type="number" step="any" min="0" ng-model="$ctrl.novo.qtd"></label>
+    <button class="p" ng-disabled="!$ctrl.insumos.length">Adicionar</button>
+  </form>
+</tz-cartao>

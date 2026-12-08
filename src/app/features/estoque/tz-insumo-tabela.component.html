@@ -1,0 +1,15 @@
+<tz-cartao titulo="Estoque atual">
+  <p class="mut" ng-if="!$ctrl.itens.length">Nenhum item cadastrado ainda.</p>
+  <div class="tb" ng-if="$ctrl.itens.length"><table>
+    <tr><th>Item</th><th>Saldo</th><th>Mínimo</th><th>Vence primeiro</th><th ng-if="$ctrl.verCustos">Custo médio</th><th></th></tr>
+    <tr ng-repeat="i in $ctrl.itens track by i.id">
+      <td><b>{{ i.nome }}</b> <span class="mut">{{ i.marca }}</span><br>
+        <tz-etiqueta>{{ i.tipo }}</tz-etiqueta><tz-etiqueta tipo="alerta" ng-if="!i.vegano">não vegano</tz-etiqueta><tz-etiqueta tipo="alerta" ng-repeat="a in i.alerg">{{ a }}</tz-etiqueta></td>
+      <td ng-class="{warn: i.acabando}">{{ i.saldo | number:2 }} {{ i.un }}</td>
+      <td><input type="number" step="any" class="sm" aria-label="Estoque mínimo" ng-model="i.min" ng-blur="$ctrl.onMinimo({ item: i })" ng-disabled="!$ctrl.podeEditar"></td>
+      <td>{{ i.validade | dataBr }}</td>
+      <td ng-if="$ctrl.verCustos">{{ i.custoMedio | currency:'R$ ':2 }}/{{ i.un }}</td>
+      <td><button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir({ item: i })">Excluir</button></td>
+    </tr>
+  </table></div>
+</tz-cartao>

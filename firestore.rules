@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function logado() { return request.auth != null; }
+    function eu() {
+      return get(/databases/$(db)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    function daLoja(l) {
+      return logado()
+        && exists(/databases/$(db)/documents/usuarios/$(request.auth.uid))
+        && eu().lojaId == l;
+    }
+    function dono() { return eu().papel == 'dono'; }
+    function pode(k) { return dono() || eu().perms[k] == true; }
+    function permsValidas(p) {
+      return p is map
+        && p.keys().hasOnly(['estoque', 'produtos', 'encomendas', 'financeiro', 'custos', 'editar'])
+        && (!('estoque' in p) || p.estoque is bool)
+        && (!('produtos' in p) || p.produtos is bool)
+        && (!('encomendas' in p) || p.encomendas is bool)
+        && (!('financeiro' in p) || p.financeiro is bool)
+        && (!('custos' in p) || p.custos is bool)
+        && (!('editar' in p) || p.editar is bool);
+    }
+    function transicaoDeEncomendaValida() {
+      let anterior = resource.data.status;
+      let proximo = request.resource.data.status;
+      return proximo == anterior
+        || (anterior == 'pedido' && (proximo == 'em_producao' || proximo == 'cancelada'))
+        || (anterior == 'em_producao' && (proximo == 'pedido' || proximo == 'pronta' || proximo == 'cancelada'))
+        || (anterior == 'pronta' && (proximo == 'em_producao' || proximo == 'entregue' || proximo == 'cancelada'))
+        || (anterior == 'cancelada' && proximo == 'pedido');
+    }
+    function camposDeEncomendaValidos() {
+      let alterados = request.resource.data.diff(resource.data).affectedKeys();
+      let proximo = request.resource.data.status;
+      return (proximo == resource.data.status && alterados.hasOnly(['comentarios']))
+        || (proximo == 'em_producao' && alterados.hasOnly(['status', 'baixado', 'consumo']))
+        || (proximo == 'pronta' && alterados.hasOnly(['status']))
+        || ((proximo == 'pedido' || proximo == 'cancelada')
+          && alterados.hasOnly(['status', 'baixado', 'consumo']))
+        || (proximo == 'entregue'
+          && alterados.hasOnly(['status', 'dataFinanceiro', 'finalizadoEm', 'valorFinanceiro'])
+          && request.resource.data.dataFinanceiro is string
+          && request.resource.data.finalizadoEm is number
+          && request.resource.data.valorFinanceiro is number
+          && request.resource.data.valorFinanceiro == resource.data.total);
+    }
+    function estoqueDaEncomendaConsistente() {
+      let anterior = resource.data.status;
+      let proximo = request.resource.data.status;
+      return proximo == anterior
+        || (proximo == 'em_producao' && request.resource.data.baixado == true)
+        || (proximo == 'pronta' && resource.data.baixado == true && request.resource.data.baixado == true)
+        || (proximo == 'entregue' && resource.data.baixado == true && request.resource.data.baixado == true)
+        || ((proximo == 'pedido' || proximo == 'cancelada')
+          && request.resource.data.baixado == false
+          && (!('consumo' in request.resource.data)
+            || (request.resource.data.consumo is list && request.resource.data.consumo.size() == 0)));
+    }
+
+    match /usuarios/{uid} {
+      allow read: if logado() && (
+        request.auth.uid == uid
+        || (dono() && eu().lojaId == resource.data.lojaId)
+      );
+      allow create: if logado() && (
+        (request.auth.uid == uid
+          && request.resource.data.papel == 'dono'
+          && !exists(/databases/$(db)/documents/lojas/$(request.resource.data.lojaId)))
+        || (dono()
+          && request.resource.data.lojaId == eu().lojaId
+          && request.resource.data.papel == 'func'
+          && request.resource.data.keys().hasOnly(['nome', 'email', 'cargo', 'lojaId', 'papel', 'perms'])
+          && request.resource.data.nome is string
+          && request.resource.data.email is string
+          && request.resource.data.cargo is string
+          && permsValidas(request.resource.data.perms))
+      );
+      allow update: if logado()
+        && dono()
+        && resource.data.lojaId == eu().lojaId
+        && resource.data.papel == 'func'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['perms', 'cargo'])
+        && request.resource.data.cargo is string
+        && permsValidas(request.resource.data.perms);
+
+      allow delete: if logado()
+        && dono()
+        && resource.data.lojaId == eu().lojaId
+        && resource.data.papel == 'func';
+    }
+
+    match /lojas/{l} {
+      allow read: if daLoja(l);
+      allow create: if logado()
+        && request.resource.data.donoUid == request.auth.uid;
+    }
+
+    match /lojas/{l}/insumos/{id} {
+      allow read: if daLoja(l) && (
+        pode('estoque') || pode('produtos') || pode('encomendas')
+        || pode('custos') || pode('financeiro')
+      );
+      allow write: if daLoja(l) && pode('estoque') && pode('editar');
+    }
+
+    match /lojas/{l}/lotes/{id} {
+      allow read: if daLoja(l) && (
+        pode('estoque') || pode('encomendas') || pode('custos') || pode('financeiro')
+      );
+      allow create: if daLoja(l) && pode('estoque')
+        && request.resource.data.qtd is number
+        && request.resource.data.qtd > 0
+        && request.resource.data.qtdAtual == request.resource.data.qtd;
+      allow update: if daLoja(l) && (pode('estoque') || pode('encomendas'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdAtual', 'validade'])
+        && request.resource.data.qtdAtual is number
+        && request.resource.data.qtdAtual >= 0
+        && request.resource.data.qtdAtual <= resource.data.get('qtd', resource.data.qtdAtual);
+    }
+
+    match /lojas/{l}/custos/{id} {
+      allow create: if daLoja(l) && pode('estoque');
+      allow read: if daLoja(l) && (pode('custos') || pode('financeiro'));
+      allow update, delete: if daLoja(l) && pode('custos');
+    }
+
+    match /lojas/{l}/movimentos/{id} {
+      allow read: if daLoja(l) && (pode('estoque') || pode('custos') || pode('financeiro'));
+      allow create: if daLoja(l) && (
+        pode('estoque') || pode('custos') || pode('financeiro') || pode('encomendas')
+      );
+      allow update, delete: if daLoja(l) && (pode('custos') || pode('encomendas'));
+    }
+
+    match /lojas/{l}/produtos/{id} {
+      allow read: if daLoja(l) && (pode('produtos') || pode('encomendas') || pode('estoque'));
+      allow write: if daLoja(l) && pode('produtos') && pode('editar');
+    }
+
+    match /lojas/{l}/encomendas/{id} {
+      allow read: if daLoja(l) && (pode('encomendas') || pode('financeiro'));
+      allow create: if daLoja(l) && pode('encomendas')
+        && request.resource.data.status == 'pedido'
+        && request.resource.data.baixado == false
+        && request.resource.data.itens is list
+        && request.resource.data.itens.size() > 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.sinal is number
+        && request.resource.data.sinal >= 0
+        && request.resource.data.sinal <= request.resource.data.total;
+      allow update: if daLoja(l) && pode('encomendas')
+        && transicaoDeEncomendaValida()
+        && camposDeEncomendaValidos()
+        && (request.resource.data.status == resource.data.status || estoqueDaEncomendaConsistente());
+      allow delete: if daLoja(l) && pode('encomendas') && pode('editar') && resource.data.status != 'entregue';
+    }
+  }
+}

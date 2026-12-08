@@ -1,0 +1,13 @@
+<tz-cartao titulo="Entrada (compra)">
+  <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+    <label ng-if="$ctrl.opcoes.length">Item<select name="insumo" ng-model="$ctrl.c.insumoId" ng-options="o.id as o.rotulo for o in $ctrl.opcoes" required><option value="">Escolha um insumo</option></select></label>
+    <div class="select-empty" ng-if="!$ctrl.opcoes.length"><b>Nenhum insumo cadastrado</b><span>Cadastre um item no estoque antes de registrar uma entrada.</span></div>
+    <label>Quantidade<input name="qtd" type="number" step="any" min="0.0001" ng-model="$ctrl.c.qtd" required></label>
+    <label>Valor total pago (R$)<input name="total" type="number" step="any" min="0" ng-model="$ctrl.c.total" required></label>
+    <label>Fornecedor<input name="forn" ng-model="$ctrl.c.forn"></label>
+    <label>Validade<input name="validade" br-date ng-model="$ctrl.c.validade" placeholder="dd/mm/aaaa"></label>
+    <label class="full">Observação (opcional)<textarea name="observacao" ng-model="$ctrl.c.observacao" rows="3" maxlength="500" placeholder="Ex.: compra para encomenda especial"></textarea></label>
+    <p class="erro" ng-if="$ctrl.f.validade.$error.parse">Use o formato dd/mm/aaaa.</p>
+    <button class="p" ng-disabled="$ctrl.f.$invalid || !$ctrl.opcoes.length">Registrar compra</button>
+  </form>
+</tz-cartao>

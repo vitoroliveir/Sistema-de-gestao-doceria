@@ -1,0 +1,7 @@
+<div class="page-intro"><span class="eyebrow">ACESSOS E PERFIS</span><h1>Equipe</h1><p>Cadastre pessoas, atribua funções e controle o acesso às áreas da doceria.</p></div>
+<tz-funcionario-form perms="$ctrl.perms" on-salvar="$ctrl.criar(dados)"></tz-funcionario-form>
+<tz-cartao titulo="Funcionários ({{ $ctrl.lista.length }})">
+  <p class="mut" ng-if="!$ctrl.lista.length">Nenhum funcionário cadastrado ainda.</p>
+  <tz-funcionario-card ng-repeat="u in $ctrl.lista track by u.id" funcionario="u" perms="$ctrl.perms"
+                       on-salvar="$ctrl.salvar(funcionario)" on-remover="$ctrl.remover(u)"></tz-funcionario-card>
+</tz-cartao>

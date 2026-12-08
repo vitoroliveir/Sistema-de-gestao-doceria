@@ -1,0 +1,3 @@
+<nav>
+  <a ng-repeat="i in $ctrl.itens track by i.rota" ng-href="#!{{ i.rota }}" ng-class="{on: $ctrl.atual === i.rota}">{{ i.rotulo }}</a>
+</nav>

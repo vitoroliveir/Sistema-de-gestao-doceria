@@ -1,0 +1,64 @@
+<div class="page-intro"><span class="eyebrow">VISÃO DO NEGÓCIO</span><h1>Financeiro</h1><p>Receitas, compras e despesas do período, com histórico organizado.</p></div>
+<tz-cartao titulo="Acompanhamento financeiro">
+  <p class="erro" ng-if="$ctrl.erroMovimentos">Não foi possível sincronizar os lançamentos financeiros: {{ $ctrl.erroMovimentos }}. Confira e publique as regras do Firestore.</p>
+  <div class="row"><p class="mut">Resumo do período de {{ $ctrl.resumo.de | dataBr }} até {{ $ctrl.resumo.ate | dataBr }}.</p>
+    <label>Período<select ng-model="$ctrl.periodo" ng-change="$ctrl.mudarPeriodo()"><option value="semana">Esta semana</option><option value="mes">Este mês</option></select></label></div>
+  <div class="finance-grid">
+    <div class="metric"><span>Vendas finalizadas</span><b>{{ $ctrl.resumo.receitas | currency:'R$ ':2 }}</b></div>
+    <div class="metric"><span>Compras de estoque</span><b>{{ $ctrl.resumo.compras | currency:'R$ ':2 }}</b></div>
+    <div class="metric"><span>Outras despesas</span><b>{{ $ctrl.resumo.despesas | currency:'R$ ':2 }}</b></div>
+    <div class="metric destaque" ng-class="{negativo:$ctrl.resumo.resultado < 0}"><span>Resultado do período</span><b>{{ $ctrl.resumo.resultado | currency:'R$ ':2 }}</b></div>
+  </div>
+  <p class="mut">As vendas entram quando a encomenda é marcada como finalizada. Compras vêm das entradas de estoque.</p>
+</tz-cartao>
+<section class="finance-collapse-group">
+  <div class="finance-collapse-heading"><div><span class="eyebrow">RELATÓRIOS</span><h2>Acompanhamento anual</h2><p>Visão mensal e comparação entre anos.</p></div>
+    <button class="s" type="button" ng-click="$ctrl.mostrarAcompanhamentoAnual=!$ctrl.mostrarAcompanhamentoAnual">{{ $ctrl.mostrarAcompanhamentoAnual ? 'Minimizar acompanhamento' : 'Mostrar acompanhamento' }}</button></div>
+  <div class="finance-collapse-content" ng-if="$ctrl.mostrarAcompanhamentoAnual">
+<tz-cartao titulo="Visão mensal">
+  <div class="finance-year-head">
+    <div><span class="eyebrow">EVOLUÇÃO DO NEGÓCIO</span><h2>Visão mensal e anual</h2><p class="mut">Compare receitas, compras, despesas e resultado de cada período.</p></div>
+    <label class="finance-year-select">Ano<select ng-model="$ctrl.anoSelecionado" ng-options="ano for ano in $ctrl.anosFinanceiros" ng-change="$ctrl.mudarAno()"></select></label>
+  </div>
+  <div class="finance-grid finance-year-metrics">
+    <div class="metric"><span>Receitas em {{ $ctrl.anoSelecionado }}</span><b>{{ $ctrl.resumoAnual.receitas | currency:'R$ ':2 }}</b></div>
+    <div class="metric"><span>Saídas totais no ano</span><b>{{ ($ctrl.resumoAnual.compras + $ctrl.resumoAnual.despesas) | currency:'R$ ':2 }}</b><small>Compras + despesas</small></div>
+    <div class="metric destaque" ng-class="{negativo:$ctrl.resumoAnual.resultado < 0}"><span>Resultado anual</span><b>{{ $ctrl.resumoAnual.resultado | currency:'R$ ':2 }}</b></div>
+  </div>
+  <div class="finance-chart" aria-label="Comparativo mensal de receitas e saídas">
+    <div class="finance-chart-item" ng-repeat="m in $ctrl.mesesFinanceiros track by m.nome">
+      <div class="finance-bars"><span class="finance-bar receita" ng-style="{height: m.receitaPct + '%'}" title="Receitas"></span><span class="finance-bar saida" ng-style="{height: m.saidaPct + '%'}" title="Compras e despesas"></span></div>
+      <b>{{ m.nome }}</b>
+    </div>
+  </div>
+  <div class="finance-legend"><span><i class="receita"></i>Receitas</span><span><i class="saida"></i>Compras + despesas</span></div>
+  <div class="tb finance-history-table"><table><tr><th>Mês</th><th>Receitas</th><th>Compras</th><th>Despesas</th><th>Resultado</th><th>Acumulado</th></tr>
+    <tr ng-repeat="m in $ctrl.mesesFinanceiros track by m.nome"><td>{{ m.nome }}</td><td>{{ m.receitas | currency:'R$ ':2 }}</td><td>{{ m.compras | currency:'R$ ':2 }}</td><td>{{ m.despesas | currency:'R$ ':2 }}</td><td ng-class="{warn:m.resultado < 0}">{{ m.resultado | currency:'R$ ':2 }}</td><td ng-class="{warn:m.acumulado < 0}">{{ m.acumulado | currency:'R$ ':2 }}</td></tr>
+  </table></div>
+</tz-cartao>
+<tz-cartao titulo="Resumo por ano">
+  <p class="mut">Histórico consolidado de todos os anos com movimentações registradas.</p>
+  <div class="tb finance-history-table"><table><tr><th>Ano</th><th>Receitas</th><th>Compras</th><th>Despesas</th><th>Resultado anual</th><th></th></tr>
+    <tr ng-repeat="a in $ctrl.historicoAnual track by a.ano"><td><b>{{ a.ano }}</b></td><td>{{ a.receitas | currency:'R$ ':2 }}</td><td>{{ a.compras | currency:'R$ ':2 }}</td><td>{{ a.despesas | currency:'R$ ':2 }}</td><td ng-class="{warn:a.resultado < 0}"><b>{{ a.resultado | currency:'R$ ':2 }}</b></td><td><button type="button" class="s" ng-click="$ctrl.anoSelecionado=a.ano; $ctrl.mudarAno()">Ver meses</button></td></tr>
+  </table></div>
+</tz-cartao>
+  </div>
+</section>
+<tz-cartao titulo="Registrar despesa" ng-if="$ctrl.podeRegistrar">
+  <form name="$ctrl.despesaForm" ng-submit="$ctrl.despesaForm.$valid && $ctrl.salvarDespesa()" novalidate>
+    <label>Descrição<input ng-model="$ctrl.novaDespesa.descricao" placeholder="Ex.: aluguel, energia" required></label>
+    <label>Valor (R$)<input type="number" min="0.01" step="0.01" ng-model="$ctrl.novaDespesa.valor" required></label>
+    <label>Data<input br-date ng-model="$ctrl.novaDespesa.data" placeholder="dd/mm/aaaa"></label>
+    <button class="p" ng-disabled="$ctrl.despesaForm.$invalid">Salvar despesa</button>
+  </form>
+</tz-cartao>
+<tz-cartao titulo="Lançamentos do período">
+  <div class="finance-list-heading"><span class="mut">{{ $ctrl.lancamentos.length }} lançamento(s) neste período</span><button class="s" type="button" ng-click="$ctrl.mostrarLancamentos=!$ctrl.mostrarLancamentos">{{ $ctrl.mostrarLancamentos ? 'Minimizar lançamentos' : 'Mostrar lançamentos' }}</button></div>
+  <div ng-if="$ctrl.mostrarLancamentos">
+  <p class="mut" ng-if="!$ctrl.lancamentos.length">Nenhum lançamento neste período ainda.</p>
+  <div class="tb" ng-if="$ctrl.lancamentosVisiveis.length"><table><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr>
+    <tr ng-repeat="m in $ctrl.lancamentosVisiveis track by m.id"><td>{{ m.data | dataBr }}</td><td>{{ m.rotulo }}</td><td>{{ m.descricao }}</td><td>{{ m.valor | currency:'R$ ':2 }}</td></tr>
+  </table></div>
+  <button class="s history-more" type="button" ng-if="$ctrl.lancamentosVisiveis.length < $ctrl.lancamentos.length" ng-click="$ctrl.verMaisLancamentos()">Ver mais lançamentos ({{ $ctrl.lancamentos.length - $ctrl.lancamentosVisiveis.length }} restantes)</button>
+  </div>
+</tz-cartao>

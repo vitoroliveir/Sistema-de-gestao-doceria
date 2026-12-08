@@ -1,0 +1,53 @@
+<tz-cartao titulo="Encomendas">
+  <p class="mut" ng-if="!$ctrl.linhas.length">Nenhuma encomenda ainda.</p>
+  <section class="order-board" tz-order-board="$ctrl.onMover({id:id,status:status})">
+    <div class="order-column" ng-class="{'order-column-entregue':statusKey==='entregue'}" data-order-status="{{statusKey}}" ng-repeat="statusKey in $ctrl.colunas">
+      <h2>{{ $ctrl.status[statusKey] }} <span class="tag">{{ $ctrl.contagens[statusKey] || 0 }}</span></h2>
+      <div class="archive-summary" ng-if="statusKey==='entregue'">
+        <p>Os pedidos entregues ficam guardados aqui.</p>
+        <button type="button" class="s" ng-click="$ctrl.alternarEntregues()">{{ $ctrl.mostrarEntregues ? 'Recolher histórico' : 'Ver entregues' }}</button>
+      </div>
+      <p class="drop-hint" ng-if="statusKey==='entregue' && !$ctrl.contagens.entregue">Solte aqui para marcar como entregue</p>
+    <article class="order-card arrastavel" ng-class="{'order-card-arquivado':statusKey==='entregue'}" draggable="true" data-order-id="{{l.id}}" ng-repeat="l in $ctrl.visiveis[statusKey] track by l.id">
+      <div class="row"><h2>{{ l.cliente }}</h2><span class="tag">{{ l.statusNome }}</span></div>
+      <p><b>Entrega:</b> {{ l.entrega | dataHoraBr }} <span ng-if="l.zap">· <a ng-href="{{ l.zap }}" target="_blank" rel="noopener">{{ l.tel }}</a></span></p>
+      <ul><li ng-repeat="i in l.itens track by $index">{{ i.qtd | number:2 }}× {{ i.nome }}</li></ul>
+      <p><b>{{ l.total | currency:'R$ ':2 }}</b> · sinal {{ l.sinal | currency:'R$ ':2 }}</p>
+      <section class="order-notes" ng-if="l.observacoes"><b>Observações do pedido</b><p>{{ l.observacoes }}</p></section>
+      <label>Etapa<select aria-label="Status" ng-model="l.status" ng-options="k as v for (k, v) in $ctrl.status" ng-change="$ctrl.onStatus({ linha: l, status: l.status })"></select></label>
+      <details><summary>Comentários do pedido ({{ l.comentarios.length || 0 }})</summary>
+        <ul><li ng-repeat="c in l.comentarios track by $index"><b>{{ c.autor }}</b> · {{ c.texto }}</li></ul>
+        <form ng-submit="$ctrl.adicionarComentario(l)"><label>Adicionar comentário<textarea ng-model="l.novoComentario" rows="2"></textarea></label><button class="s">Salvar comentário</button></form>
+      </details>
+      <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir({ linha: l })">Excluir encomenda</button>
+    </article>
+      <p class="mut" ng-if="statusKey!=='entregue' && !$ctrl.contagens[statusKey]">Nenhum pedido nesta etapa.</p>
+      <article class="order-card arrastavel order-card-arquivado" ng-if="statusKey==='entregue'" draggable="true" data-order-id="{{l.id}}" ng-repeat="l in $ctrl.entreguesVisiveis track by l.id">
+        <div class="row"><h2>{{ l.cliente }}</h2><span class="tag">{{ l.statusNome }}</span></div>
+        <p><b>Entregue:</b> {{ (l.dataFinanceiro || (l.entrega || '').slice(0,10)) | dataBr }}</p>
+        <ul><li ng-repeat="i in l.itens track by $index">{{ i.qtd | number:2 }}× {{ i.nome }}</li></ul>
+        <p><b>{{ l.total | currency:'R$ ':2 }}</b></p>
+        <section class="order-notes" ng-if="l.observacoes"><b>Observações do pedido</b><p>{{ l.observacoes }}</p></section>
+        <label>Etapa<select aria-label="Status" ng-model="l.status" ng-options="k as v for (k, v) in $ctrl.status" ng-change="$ctrl.onStatus({ linha: l, status: l.status })"></select></label>
+        <details><summary>Comentários do pedido ({{ l.comentarios.length || 0 }})</summary>
+          <ul><li ng-repeat="c in l.comentarios track by $index"><b>{{ c.autor }}</b> · {{ c.texto }}</li></ul>
+          <form ng-submit="$ctrl.adicionarComentario(l)"><label>Adicionar comentário<textarea ng-model="l.novoComentario" rows="2"></textarea></label><button class="s">Salvar comentário</button></form>
+        </details>
+      </article>
+      <button type="button" class="s archive-more" ng-if="statusKey==='entregue' && $ctrl.mostrarEntregues && $ctrl.entreguesVisiveis.length < $ctrl.contagens.entregue" ng-click="$ctrl.maisEntregues()">Carregar mais entregues</button>
+    </div>
+  </section>
+  <section class="cancelled-archive">
+    <button type="button" class="archive-heading" ng-click="$ctrl.alternarCanceladas()">
+      <span>Pedidos cancelados</span><span class="tag">{{ $ctrl.canceladas.length }}</span><span class="mut">{{ $ctrl.mostrarCanceladas ? 'Ocultar −' : 'Abrir +' }}</span>
+    </button>
+    <div class="cancelled-list" ng-if="$ctrl.mostrarCanceladas">
+      <article class="cancelled-item" ng-repeat="l in $ctrl.canceladasVisiveis track by l.id">
+        <div><b>{{ l.cliente }}</b><small>{{ l.entrega | dataHoraBr }} · {{ (l.itens || []).length }} item(ns)</small></div>
+        <label>Etapa<select aria-label="Status" ng-model="l.status" ng-options="k as v for (k, v) in $ctrl.status" ng-change="$ctrl.onStatus({ linha: l, status: l.status })"></select></label>
+        <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir({ linha: l })">Excluir</button>
+      </article>
+      <button type="button" class="s archive-more" ng-if="$ctrl.canceladasVisiveis.length < $ctrl.canceladas.length" ng-click="$ctrl.maisCanceladas()">Carregar mais cancelados</button>
+    </div>
+  </section>
+</tz-cartao>

@@ -1,0 +1,11 @@
+<tz-cartao titulo="Lotes e validade" ng-if="$ctrl.lotes.length">
+  <div class="tb"><table>
+    <tr><th>Item</th><th>Saldo</th><th>Validade</th><th>Fornecedor</th><th></th></tr>
+    <tr ng-repeat="l in $ctrl.lotes track by l.id">
+      <td>{{ l.insumoNome }}</td><td>{{ l.qtdAtual | number:2 }} {{ l.un }}</td>
+      <td><input br-date class="sm" placeholder="dd/mm/aaaa" aria-label="Validade do lote" ng-model="l.validade" ng-blur="$ctrl.onValidade({ lote: l })" ng-disabled="!$ctrl.podeEditar"></td>
+      <td>{{ l.fornecedor || '—' }}</td>
+      <td><button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onDescartar({ lote: l })">Descartar</button></td>
+    </tr>
+  </table></div>
+</tz-cartao>

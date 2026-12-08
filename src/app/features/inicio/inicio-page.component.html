@@ -1,0 +1,33 @@
+<section class="welcome-banner">
+  <div><span class="eyebrow">PAINEL DA SUA DOCERIA</span><h1>{{ $ctrl.saudacao }}<span ng-if="$ctrl.nome">, {{ $ctrl.nome }}</span>!</h1>
+    <p>Acompanhe os pedidos, o estoque e as tarefas importantes do dia.</p></div>
+  <div class="welcome-date"><span>Hoje</span><b>{{ $ctrl.hoje | date:'EEEE' }}</b><small>{{ $ctrl.hoje | date:'d MMMM' }}</small></div>
+</section>
+
+<section class="dashboard-grid">
+  <p class="erro full" ng-if="$ctrl.erroEncomendas">Não foi possível atualizar os pedidos: {{ $ctrl.erroEncomendas }}</p>
+  <a class="dashboard-stat stat-orders" ng-if="$ctrl.verEncomendas" href="#!/encomendas"><span>Pedidos em aberto</span><b>{{ $ctrl.resumo.pedidosAbertos }}</b><small>Ver encomendas →</small></a>
+  <a class="dashboard-stat stat-work" ng-if="$ctrl.verEncomendas" href="#!/encomendas/quadro"><span>Sendo feitos</span><b>{{ $ctrl.resumo.emProducao }}</b><small>Ir para produção →</small></a>
+  <a class="dashboard-stat stat-ready" ng-if="$ctrl.verEncomendas" href="#!/encomendas/quadro"><span>Pedidos prontos</span><b>{{ $ctrl.resumo.prontos }}</b><small>Abrir quadro →</small></a>
+  <a class="dashboard-stat stat-today" ng-if="$ctrl.verEncomendas" href="#!/encomendas"><span>Entregas de hoje</span><b>{{ $ctrl.resumo.entregasHoje }}</b><small>Conferir agenda →</small></a>
+  <a class="dashboard-stat stat-stock" ng-if="$ctrl.verEstoque" href="#!/estoque/atual"><span>Itens para conferir</span><b>{{ $ctrl.resumo.estoqueBaixo + $ctrl.resumo.vencendo }}</b><small>{{ $ctrl.resumo.estoqueBaixo }} acabando · {{ $ctrl.resumo.vencendo }} vencendo</small></a>
+  <a class="dashboard-stat stat-products" ng-if="$ctrl.verProdutos" href="#!/produtos"><span>Produtos cadastrados</span><b>{{ $ctrl.resumo.produtos }}</b><small>Ver receitas →</small></a>
+</section>
+
+<section class="quick-actions">
+  <h2>Acesso rápido</h2>
+  <a ng-if="$ctrl.verEncomendas" href="#!/encomendas">＋ Nova encomenda</a>
+  <a ng-if="$ctrl.verEncomendas" href="#!/encomendas/quadro">▦ Quadro de produção</a>
+  <a ng-if="$ctrl.verEstoque" href="#!/estoque/entrada">＋ Registrar entrada</a>
+  <a ng-if="$ctrl.verProdutos" href="#!/produtos">◇ Produtos e receitas</a>
+  <a ng-if="$ctrl.verFinanceiro" href="#!/financeiro">R$ Financeiro</a>
+</section>
+
+<div class="grid2">
+  <tz-cartao ng-if="$ctrl.verEncomendas && $ctrl.entregasAmanha.length" titulo="Atenção: entrega amanhã">
+    <ul><li ng-repeat="e in $ctrl.entregasAmanha track by e.id"><b>{{ e.cliente }}</b> · {{ e.entrega | dataHoraBr }}</li></ul>
+    <a href="#!/encomendas">Ver encomendas</a>
+  </tz-cartao>
+  <tz-proximas-encomendas ng-if="$ctrl.verEncomendas" encomendas="$ctrl.proximas"></tz-proximas-encomendas>
+  <tz-alertas-estoque ng-if="$ctrl.verEstoque" vencendo="$ctrl.vencendo" acabando="$ctrl.acabando"></tz-alertas-estoque>
+</div>

@@ -1,0 +1,9 @@
+<div class="page-intro"><span class="eyebrow">CATÁLOGO E RECEITAS</span><h1>Produtos</h1><p>Organize preços, fichas técnicas e custos de cada receita.</p></div>
+<tz-produto-form ng-if="$ctrl.podeEditar" on-salvar="$ctrl.criar(dados)"></tz-produto-form>
+<tz-produto-card ng-repeat="c in $ctrl.cards track by c.id" vm="c" insumos="$ctrl.opcoes"
+                 pode-editar="$ctrl.podeEditar" ver-custos="$ctrl.verCustos"
+                 on-adicionar="$ctrl.adicionarIngrediente(c.id, insumoId, qtd)"
+                 on-remover="$ctrl.removerIngrediente(c.id, insumoId)"
+                 on-quantidade="$ctrl.alterarQuantidade(c.id, insumoId, qtd)"
+                 on-excluir="$ctrl.excluir(c)"></tz-produto-card>
+<tz-cartao ng-if="!$ctrl.cards.length"><p class="mut">Nenhum produto cadastrado ainda.</p></tz-cartao>

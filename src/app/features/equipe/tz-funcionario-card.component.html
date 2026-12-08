@@ -1,0 +1,8 @@
+<div class="card inner">
+  <div class="row">
+    <div><b>{{ $ctrl.edicao.nome }}</b> <span class="mut">{{ $ctrl.edicao.cargo }} · {{ $ctrl.edicao.email }}</span></div>
+    <button type="button" class="s danger" ng-click="$ctrl.onRemover()">Remover</button>
+  </div>
+  <label class="chk" ng-repeat="p in $ctrl.perms"><input type="checkbox" ng-model="$ctrl.edicao.perms[p[0]]"> {{ p[1] }}</label>
+  <button type="button" class="p" ng-click="$ctrl.salvar()">Salvar permissões</button>
+</div>

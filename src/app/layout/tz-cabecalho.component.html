@@ -1,0 +1,15 @@
+<div class="bar">
+  <a class="brand-lockup" href="#!/" aria-label="Taiste, início">
+    <span class="brand-mark">T</span><span class="brand-copy"><b>Taiste</b><small>Gestão da doceria</small></span>
+  </a>
+  <div class="header-actions">
+    <button type="button" class="s theme-toggle" ng-click="$ctrl.onTema()" ng-attr-aria-label="{{ $ctrl.tema === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro' }}" title="{{ $ctrl.tema === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro' }}">
+      <span aria-hidden="true">{{ $ctrl.tema === 'dark' ? '☀' : '☾' }}</span><small>{{ $ctrl.tema === 'dark' ? 'Claro' : 'Escuro' }}</small>
+    </button>
+    <div class="user-badge">
+      <span class="user-avatar">{{ ($ctrl.nome || 'U').charAt(0) }}</span>
+      <span class="user-copy"><b>{{ $ctrl.nome }}</b><small>{{ $ctrl.papel === 'dono' ? 'Proprietária' : ($ctrl.cargo || 'Funcionário') }}</small></span>
+    </div>
+    <button type="button" class="s sair" ng-click="$ctrl.onSair()"><span aria-hidden="true">↪</span> Sair</button>
+  </div>
+</div>

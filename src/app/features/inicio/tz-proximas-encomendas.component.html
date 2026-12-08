@@ -1,0 +1,6 @@
+<tz-cartao titulo="Próximas encomendas">
+  <p class="mut" ng-if="!$ctrl.encomendas.length">Nenhuma encomenda aberta.</p>
+  <ul>
+    <li ng-repeat="e in $ctrl.encomendas track by e.id"><b>{{ e.entrega | dataHoraBr }}</b> {{ e.cliente }} <tz-etiqueta>{{ e.status }}</tz-etiqueta></li>
+  </ul>
+</tz-cartao>

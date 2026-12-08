@@ -1,0 +1,11 @@
+<tz-cartao titulo="Saída (uso)">
+  <div class="select-empty" ng-if="!$ctrl.receitas.length"><b>Nenhuma receita cadastrada</b><span>Cadastre uma receita em Produtos antes de registrar uma saída.</span></div>
+  <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+    <label ng-if="$ctrl.opcoes.length">Item<select name="insumo" ng-model="$ctrl.u.insumoId" ng-options="o.id as o.rotulo for o in $ctrl.opcoes" required><option value="">Escolha um insumo</option></select></label>
+    <div class="select-empty" ng-if="!$ctrl.opcoes.length"><b>Nenhum insumo cadastrado</b><span>Cadastre um item no estoque antes de registrar uma saída.</span></div>
+    <label>Quantidade usada<input name="qtd" type="number" step="any" min="0.0001" ng-model="$ctrl.u.qtd" required></label>
+    <label ng-if="$ctrl.receitas.length">Receita preparada<select name="receita" ng-model="$ctrl.u.receitaId" ng-options="r.id as r.nome for r in $ctrl.receitas" required><option value="">Escolha uma receita</option></select></label>
+    <label class="full">Observação (opcional)<textarea name="observacao" ng-model="$ctrl.u.observacao" rows="3" maxlength="500" placeholder="Ex.: perda, ajuste ou detalhe do preparo"></textarea></label>
+    <button class="p" ng-disabled="$ctrl.f.$invalid || !$ctrl.receitas.length || !$ctrl.opcoes.length">Registrar uso</button>
+  </form>
+</tz-cartao>

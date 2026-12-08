@@ -1,0 +1,11 @@
+<tz-cartao titulo="Atenção no estoque">
+  <p class="mut" ng-if="!$ctrl.vencendo.length && !$ctrl.acabando.length">Tudo em ordem por enquanto.</p>
+  <div ng-if="$ctrl.vencendo.length">
+    <p class="warn">Vencidos ou vencendo em até 14 dias</p>
+    <ul><li ng-repeat="l in $ctrl.vencendo track by l.id">{{ l.nome }}: {{ l.qtdAtual | number:2 }} {{ l.un }} até {{ l.validade | dataBr }}</li></ul>
+  </div>
+  <div ng-if="$ctrl.acabando.length">
+    <p class="warn">Acabando</p>
+    <ul><li ng-repeat="i in $ctrl.acabando track by i.id">{{ i.nome }}: {{ i.saldo | number:2 }} de {{ i.min | number:2 }} {{ i.un }}</li></ul>
+  </div>
+</tz-cartao>

@@ -1,0 +1,32 @@
+<div class="page-intro"><span class="eyebrow">CONTROLE DE INSUMOS</span><h1>{{ $ctrl.tituloSecao }}</h1><p>Entradas, saídas e níveis de estoque em um só lugar.</p></div>
+<nav class="subnav" aria-label="Seções do estoque">
+  <a href="#!/estoque/entrada" ng-class="{on:$ctrl.secao==='entrada'}">Entradas</a><a href="#!/estoque/saida" ng-class="{on:$ctrl.secao==='saida'}">Saídas</a>
+  <a href="#!/estoque/cadastro" ng-class="{on:$ctrl.secao==='cadastro'}">Cadastrar item</a><a href="#!/estoque/atual" ng-class="{on:$ctrl.secao==='atual'}">Estoque atual</a>
+  <a href="#!/estoque/validade" ng-class="{on:$ctrl.secao==='validade'}">Validades</a>
+</nav>
+<tz-entrada-form ng-if="$ctrl.secao==='entrada'" opcoes="$ctrl.opcoes" on-salvar="$ctrl.registrarCompra(dados)"></tz-entrada-form>
+<section class="history-panel" ng-if="$ctrl.secao==='entrada'">
+  <div class="history-heading"><div><span class="eyebrow">MOVIMENTAÇÕES</span><h2>Histórico de entradas</h2><span class="tag">{{ $ctrl.entradas.length }} registros</span></div><button class="s" type="button" ng-click="$ctrl.mostrarHistoricoEntradas=!$ctrl.mostrarHistoricoEntradas">{{ $ctrl.mostrarHistoricoEntradas ? 'Minimizar histórico' : 'Mostrar histórico' }}</button></div>
+  <div ng-if="$ctrl.mostrarHistoricoEntradas">
+  <p class="mut" ng-if="!$ctrl.entradas.length">As entradas registradas aparecerão aqui.</p>
+  <div class="tb" ng-if="$ctrl.entradasVisiveis.length"><table><tr><th>Data</th><th>Insumo</th><th>Quantidade</th><th>Valor total</th><th>Fornecedor</th><th>Validade</th><th>Observação</th></tr>
+    <tr ng-repeat="e in $ctrl.entradasVisiveis track by e.id"><td>{{ e.data | dataBr }}</td><td>{{ e.insumoNome }}</td><td>{{ e.quantidade | number:2 }}</td><td>{{ e.valor | currency:'R$ ':2 }}</td><td>{{ e.fornecedor || '—' }}</td><td>{{ e.validade ? (e.validade | dataBr) : '—' }}</td><td>{{ e.observacao || '—' }}</td></tr>
+  </table></div>
+  <button class="s history-more" type="button" ng-if="$ctrl.entradasVisiveis.length < $ctrl.entradas.length" ng-click="$ctrl.maisEntradas()">Ver mais entradas</button>
+  </div>
+</section>
+<tz-saida-form ng-if="$ctrl.secao==='saida'" opcoes="$ctrl.opcoes" receitas="$ctrl.receitas" on-salvar="$ctrl.registrarUso(dados)"></tz-saida-form>
+<section class="history-panel" ng-if="$ctrl.secao==='saida'">
+  <div class="history-heading"><div><span class="eyebrow">MOVIMENTAÇÕES</span><h2>Histórico de saídas</h2><span class="tag">{{ $ctrl.saidas.length }} registros</span></div><button class="s" type="button" ng-click="$ctrl.mostrarHistoricoSaidas=!$ctrl.mostrarHistoricoSaidas">{{ $ctrl.mostrarHistoricoSaidas ? 'Minimizar histórico' : 'Mostrar histórico' }}</button></div>
+  <div ng-if="$ctrl.mostrarHistoricoSaidas">
+  <p class="mut" ng-if="!$ctrl.saidas.length">As saídas registradas aparecerão aqui com a receita associada.</p>
+  <div class="tb" ng-if="$ctrl.saidasVisiveis.length"><table><tr><th>Data</th><th>Insumo</th><th>Quantidade</th><th>Receita preparada</th><th>Observação</th></tr>
+    <tr ng-repeat="s in $ctrl.saidasVisiveis track by s.id"><td>{{ s.data | dataBr }}</td><td>{{ s.insumoNome }}</td><td>{{ s.quantidade | number:2 }} {{ s.unidade }}</td><td>{{ s.receitaNome }}</td><td><span ng-if="s.observacao">{{ s.observacao }}</span><span ng-if="!s.observacao && s.solicitada > s.quantidade">Parcial: faltou {{ s.solicitada - s.quantidade | number:2 }}</span><span ng-if="!s.observacao && s.solicitada <= s.quantidade">—</span></td></tr>
+  </table></div>
+  <button class="s history-more" type="button" ng-if="$ctrl.saidasVisiveis.length < $ctrl.saidas.length" ng-click="$ctrl.maisSaidas()">Ver mais saídas</button>
+  </div>
+</section>
+<tz-insumo-form ng-if="$ctrl.secao==='cadastro' && $ctrl.podeEditar" on-salvar="$ctrl.cadastrarInsumo(dados)"></tz-insumo-form>
+<p class="mut" ng-if="$ctrl.secao==='cadastro' && !$ctrl.podeEditar">Você não tem permissão para cadastrar itens.</p>
+<tz-insumo-tabela ng-if="$ctrl.secao==='atual'" itens="$ctrl.insumos" pode-editar="$ctrl.podeEditar" ver-custos="$ctrl.verCustos" on-minimo="$ctrl.salvarMinimo(item)" on-excluir="$ctrl.excluirInsumo(item)"></tz-insumo-tabela>
+<tz-lotes-tabela ng-if="$ctrl.secao==='validade'" lotes="$ctrl.lotesValidade" pode-editar="$ctrl.podeEditar" on-validade="$ctrl.salvarValidade(lote)" on-descartar="$ctrl.descartarLote(lote)"></tz-lotes-tabela>

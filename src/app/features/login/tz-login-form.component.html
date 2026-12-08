@@ -1,0 +1,29 @@
+<section class="login-shell">
+  <aside class="login-story">
+    <div class="login-brand"><span class="login-mark">T</span><span><b>Taiste</b><small>GESTÃO DA SUA DOCERIA</small></span></div>
+    <div class="login-story-copy">
+      <span class="login-kicker">DO SEU JEITO, NO SEU RITMO</span>
+      <h1>Seu talento merece uma gestão mais leve.</h1>
+      <p>Pedidos, receitas, estoque e financeiro reunidos para você cuidar do que faz de melhor.</p>
+    </div>
+    <div class="login-story-foot"><span class="login-sparkle" aria-hidden="true">✳</span><span>Uma rotina mais organizada começa aqui.</span></div>
+    <span class="login-orb login-orb-one" aria-hidden="true"></span><span class="login-orb login-orb-two" aria-hidden="true"></span>
+  </aside>
+  <div class="login-main">
+    <div class="login-panel">
+      <span class="login-welcome">{{ $ctrl.modo === 'novo' ? 'VAMOS COMEÇAR' : 'BEM-VINDA DE VOLTA' }}</span>
+      <h2>{{ $ctrl.modo === 'novo' ? 'Crie sua loja' : 'Acesse sua conta' }}</h2>
+      <p class="login-subtitle">{{ $ctrl.modo === 'novo' ? 'Cadastre sua loja para organizar sua produção.' : 'Entre para continuar cuidando do seu negócio.' }}</p>
+      <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+        <label ng-if="$ctrl.modo === 'novo'">Seu nome<input name="nome" ng-model="$ctrl.u.nome" autocomplete="name" placeholder="Como podemos chamar você?" required></label>
+        <label ng-if="$ctrl.modo === 'novo'">Nome da loja<input name="loja" ng-model="$ctrl.u.loja" autocomplete="organization" placeholder="Nome da sua doceria" required></label>
+        <label>E-mail<input name="email" type="email" ng-model="$ctrl.u.email" autocomplete="email" placeholder="voce@exemplo.com" required></label>
+        <label>Senha<input name="senha" type="password" ng-model="$ctrl.u.senha" autocomplete="{{ $ctrl.modo === 'novo' ? 'new-password' : 'current-password' }}" placeholder="{{ $ctrl.modo === 'novo' ? 'Pelo menos 6 caracteres' : 'Digite sua senha' }}" minlength="6" required></label>
+        <p class="login-error" role="alert" ng-if="$ctrl.erro">{{ $ctrl.erro }}</p>
+        <button class="p login-submit" ng-disabled="$ctrl.ocupado || $ctrl.f.$invalid"><span ng-if="!$ctrl.ocupado">{{ $ctrl.modo === 'novo' ? 'Criar minha loja' : 'Entrar na minha conta' }}</span><span ng-if="$ctrl.ocupado">Aguarde…</span><span aria-hidden="true" ng-if="!$ctrl.ocupado">→</span></button>
+      </form>
+      <div class="login-switch"><span>{{ $ctrl.modo === 'novo' ? 'Já tem uma conta?' : 'É seu primeiro acesso?' }}</span><a href ng-click="$ctrl.onAlternar()">{{ $ctrl.modo === 'novo' ? 'Entrar' : 'Criar minha loja' }}</a></div>
+      <div class="login-secure"><span aria-hidden="true">◆</span> Acesso protegido para sua equipe</div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,11 @@
+<div class="page-intro" ng-if="$ctrl.quadro"><span class="eyebrow">ACOMPANHAMENTO DA PRODUÇÃO</span><h1>Quadro de produção</h1><p>Mova os pedidos entre etapas e acompanhe os comentários.</p><a href="#!/encomendas">+ Nova encomenda</a></div>
+<div class="page-intro" ng-if="!$ctrl.quadro"><span class="eyebrow">PEDIDOS E ENTREGAS</span><h1>Encomendas</h1><p>Registre novos pedidos e acompanhe as datas de entrega.</p></div>
+<div ng-if="!$ctrl.quadro">
+  <tz-encomenda-form produtos="$ctrl.produtos" on-salvar="$ctrl.criar(dados)"></tz-encomenda-form>
+  <p><a href="#!/encomendas/quadro">Abrir quadro de produção →</a></p>
+</div>
+<p class="mut">Arraste os cartões entre as etapas para atualizar o andamento. No celular, use o seletor de etapa.</p>
+<p class="erro" ng-if="$ctrl.erroEncomendas">Não foi possível carregar as encomendas do banco: {{ $ctrl.erroEncomendas }}</p>
+<tz-encomenda-lista linhas="$ctrl.linhas" status="$ctrl.status" pode-editar="$ctrl.podeEditar"
+                    on-status="$ctrl.mudarStatus(linha, status)" on-excluir="$ctrl.excluir(linha)" on-comentario="$ctrl.comentar(id, texto)"
+                    on-mover="$ctrl.mudarStatusPorId(id, status)"></tz-encomenda-lista>
