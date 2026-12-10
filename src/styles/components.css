@@ -723,3 +723,36 @@ select:disabled {
     height: 46px
   }
 }
+/* Confirmações destrutivas acessíveis e consistentes com a interface. */
+.confirm-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(20,18,18,.58);backdrop-filter:blur(5px)}
+.confirm-dialog{width:min(100%,440px);padding:26px;border:1px solid var(--line,#ddd);border-radius:22px;background:var(--card,#fff);color:var(--ink,#292523);box-shadow:0 24px 80px rgba(0,0,0,.24);animation:confirm-in .18s ease-out}
+.confirm-dialog h2{margin:14px 0 8px;font-size:21px}.confirm-dialog p{line-height:1.55;color:var(--mut,#706762)}
+.confirm-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--warn,#b84d45) 12%,transparent);color:var(--warn,#b84d45);font-size:22px;font-weight:800}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.confirm-actions .danger{background:var(--warn,#b84d45);color:#fff;border-color:transparent}
+.edit-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:16px;margin:10px 0;border-radius:16px;background:var(--soft,#f6f3f0)}
+@keyframes confirm-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.confirm-dialog{padding:20px}.confirm-actions{flex-direction:column-reverse}.confirm-actions button{width:100%}}
+.product-card-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.required-legend{margin:0 0 4px;color:var(--mut);font-size:12px}
+.required-legend span,.required-label::after{color:var(--warn,#b84d45);font-weight:700}
+.required-legend span{margin-right:4px}
+.required-label::after{content:' *'}
+.required-hint{display:block;margin-top:3px;color:var(--mut);font-size:12px;line-height:1.4}
+.product-card-actions h2{flex:1 1 180px;margin:0}
+.action-pair{display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap}
+.action-pair>button{min-height:36px;min-width:82px;padding:8px 13px;border-radius:10px;transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+.action-pair>button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(35,28,24,.12)}
+.action-pair>button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#8a5d45) 32%,transparent);outline-offset:2px}
+.action-pair>button.danger{border-color:color-mix(in srgb,var(--warn,#b84d45) 30%,var(--line));background:color-mix(in srgb,var(--warn,#b84d45) 8%,var(--card));color:var(--warn,#b84d45)}
+.action-pair>button.danger:hover:not(:disabled){background:color-mix(in srgb,var(--warn,#b84d45) 14%,var(--card))}
+.order-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.order-form-anchor{scroll-margin-top:110px}
+.order-edit-items{display:grid;gap:10px;padding:0;list-style:none}
+.order-edit-items li{display:flex;align-items:end;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.order-edit-items label{max-width:140px;margin:0}.order-edit-items b{flex:1;padding-bottom:10px}
+@media(max-width:520px){.action-pair{gap:8px}.action-pair>button{min-width:76px;padding:8px 10px}.order-actions{gap:8px}.order-actions button{flex:0 1 auto}.order-edit-items li{align-items:stretch;flex-wrap:wrap}.order-edit-items label{flex:1 1 100%}.order-edit-items b{padding:0}.product-card-actions{gap:12px}}
+.stock-item-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:nowrap;min-width:0}
+.stock-item-actions button{min-width:76px}
+.order-form-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.order-form-actions{display:flex;align-items:center;justify-content:flex-end;gap:20px;flex-wrap:wrap}
+@media(max-width:520px){.stock-item-actions{flex-direction:row;align-items:center;min-width:0;gap:8px}.stock-item-actions button{min-width:70px}.order-form-footer{align-items:stretch;flex-direction:column}.order-form-actions{justify-content:stretch;gap:14px}.order-form-actions button{flex:1 1 150px}}

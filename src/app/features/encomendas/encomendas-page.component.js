@@ -3,8 +3,8 @@
   // Container de encomendas: cria, muda status (com efeito no estoque) e exclui.
   angular.module('taiste.encomendas').component('tzEncomendasPage', {
     bindings: { quadro: '@' },
-    controller: function ($window, Auth, Data, Db, Aviso, Util, STATUS, EncomendasVm, Producao) {
-      var $ctrl = this, versao = -1;
+    controller: function ($location, $timeout, $window, Auth, Data, Db, Aviso, Util, STATUS, EncomendasVm, Producao, Confirmacao) {
+      var $ctrl = this, versao = -1, edicaoDaRotaTratada = '';
       function falhou(e) { Aviso.dizer(Util.msgErro(e)); return false; }
 
       $ctrl.status = STATUS;
@@ -12,12 +12,37 @@
       $ctrl.$doCheck = function () {
         if (versao === Data.versao) return;
         versao = Data.versao; $ctrl.linhas = EncomendasVm.linhas(); $ctrl.produtos = EncomendasVm.produtos(); $ctrl.erroEncomendas = Data.erros.encomendas;
+        var editarId = $location.search().editar;
+        if (editarId && editarId !== edicaoDaRotaTratada) {
+          var pedidoDaRota = Data.encomendas.filter(function (e) { return e.id === editarId; })[0];
+          if (pedidoDaRota) { edicaoDaRotaTratada = editarId; abrirEdicao(pedidoDaRota); }
+        }
       };
+      function levarAteEdicao() {
+        $timeout(function () {
+          var ancora = $window.document.getElementById('form-encomenda-edicao');
+          if (!ancora) return;
+          if (ancora.scrollIntoView) ancora.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          var campo = ancora.querySelector('input[name="cliente"]'); if (campo && campo.focus) campo.focus({ preventScroll: true });
+        }, 0);
+      }
+      function abrirEdicao(pedido) { $ctrl.pedidoEditando = angular.copy(pedido); levarAteEdicao(); }
       $ctrl.criar = function (d) {
         return Producao.criar(d).then(function (r) {
-          Aviso.dizer('Pedido salvo. Os ingredientes serão baixados quando a produção começar. Código: ' + r.id);
+          Aviso.dizer('Encomenda salva.');
           return true;
         }).catch(falhou);
+      };
+      $ctrl.iniciarEdicao = function (linha) {
+        var pedido = Data.encomendas.filter(function (e) { return e.id === linha.id; })[0];
+        if (!pedido || pedido.status === 'entregue') return;
+        if ($ctrl.quadro) { $location.path('/encomendas').search('editar', pedido.id); return; }
+        abrirEdicao(pedido);
+      };
+      $ctrl.cancelarEdicao = function () { $ctrl.pedidoEditando = null; };
+      $ctrl.salvarEdicao = function (d) {
+        if (!$ctrl.pedidoEditando) return false;
+        return Producao.editar($ctrl.pedidoEditando.id, d).then(function () { $ctrl.pedidoEditando = null; Aviso.dizer('Encomenda atualizada.'); return true; }).catch(falhou);
       };
       $ctrl.comentar = function (id, texto) {
         texto = (texto || '').trim(); if (!texto) return false;
@@ -38,7 +63,16 @@
         var linha = ($ctrl.linhas || []).filter(function (x) { return x.id === id; })[0];
         if (linha) return $ctrl.mudarStatus(linha, status);
       };
-      $ctrl.excluir = function (linha) { return $window.confirm('Excluir esta encomenda?') ? Producao.excluir(linha.id) : null; };
+      $ctrl.excluir = function (linha) {
+        return Confirmacao.perguntar({ titulo: 'Cancelar encomenda', mensagem: 'O pedido de ' + (linha.cliente || 'este cliente') + ' será movido para Pedidos cancelados e continuará salvo no histórico.', acao: 'Cancelar pedido', perigosa: true }).then(function (ok) {
+          if (!ok) return null;
+          return Producao.excluir(linha.id).then(function () {
+            if ($ctrl.pedidoEditando && $ctrl.pedidoEditando.id === linha.id) $ctrl.cancelarEdicao();
+            Aviso.dizer('Pedido movido para cancelados.');
+            return true;
+          }).catch(falhou);
+        });
+      };
     },
       templateUrl: 'src/app/features/encomendas/encomendas-page.component.html'
   });

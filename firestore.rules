@@ -23,41 +23,44 @@ service cloud.firestore {
         && (!('custos' in p) || p.custos is bool)
         && (!('editar' in p) || p.editar is bool);
     }
-    function transicaoDeEncomendaValida() {
-      let anterior = resource.data.status;
-      let proximo = request.resource.data.status;
-      return proximo == anterior
-        || (anterior == 'pedido' && (proximo == 'em_producao' || proximo == 'cancelada'))
-        || (anterior == 'em_producao' && (proximo == 'pedido' || proximo == 'pronta' || proximo == 'cancelada'))
-        || (anterior == 'pronta' && (proximo == 'em_producao' || proximo == 'entregue' || proximo == 'cancelada'))
-        || (anterior == 'cancelada' && proximo == 'pedido');
+    function statusDeEncomendaValido() {
+      return request.resource.data.status in ['pedido', 'em_producao', 'pronta', 'entregue', 'cancelada'];
     }
     function camposDeEncomendaValidos() {
       let alterados = request.resource.data.diff(resource.data).affectedKeys();
       let proximo = request.resource.data.status;
-      return (proximo == resource.data.status && alterados.hasOnly(['comentarios']))
-        || (proximo == 'em_producao' && alterados.hasOnly(['status', 'baixado', 'consumo']))
+      let detalhes = ['cliente', 'tel', 'entrega', 'sinal', 'forma', 'observacoes', 'itens', 'total'];
+      return (proximo == resource.data.status && (alterados.hasOnly(['comentarios'])
+          || (proximo != 'entregue' && alterados.hasOnly(detalhes)
+            && request.resource.data.cliente is string
+            && request.resource.data.entrega is string
+            && request.resource.data.itens is list && request.resource.data.itens.size() > 0
+            && request.resource.data.total is number && request.resource.data.total >= 0
+            && request.resource.data.sinal is number && request.resource.data.sinal >= 0
+            && request.resource.data.sinal <= request.resource.data.total)))
+        || (proximo == 'em_producao' && alterados.hasOnly(['status']))
         || (proximo == 'pronta' && alterados.hasOnly(['status']))
-        || ((proximo == 'pedido' || proximo == 'cancelada')
-          && alterados.hasOnly(['status', 'baixado', 'consumo']))
+        || (proximo == 'pedido' && (alterados.hasOnly(['status'])
+          || (alterados.hasOnly(['status', 'canceladaEm']) && request.resource.data.canceladaEm == null)))
+        || (proximo == 'cancelada'
+          && alterados.hasOnly(['status', 'canceladaEm', 'dataFinanceiro', 'finalizadoEm', 'valorFinanceiro'])
+          && request.resource.data.canceladaEm is number
+          && (alterados.hasOnly(['status', 'canceladaEm'])
+            || (request.resource.data.dataFinanceiro == null
+              && request.resource.data.finalizadoEm == null
+              && request.resource.data.valorFinanceiro == null)))
+        || (resource.data.status == 'entregue' && proximo != 'entregue'
+          && alterados.hasOnly(['status', 'canceladaEm', 'dataFinanceiro', 'finalizadoEm', 'valorFinanceiro'])
+          && request.resource.data.dataFinanceiro == null
+          && request.resource.data.finalizadoEm == null
+          && request.resource.data.valorFinanceiro == null
+          && (proximo != 'cancelada' || request.resource.data.canceladaEm is number))
         || (proximo == 'entregue'
           && alterados.hasOnly(['status', 'dataFinanceiro', 'finalizadoEm', 'valorFinanceiro'])
           && request.resource.data.dataFinanceiro is string
           && request.resource.data.finalizadoEm is number
           && request.resource.data.valorFinanceiro is number
           && request.resource.data.valorFinanceiro == resource.data.total);
-    }
-    function estoqueDaEncomendaConsistente() {
-      let anterior = resource.data.status;
-      let proximo = request.resource.data.status;
-      return proximo == anterior
-        || (proximo == 'em_producao' && request.resource.data.baixado == true)
-        || (proximo == 'pronta' && resource.data.baixado == true && request.resource.data.baixado == true)
-        || (proximo == 'entregue' && resource.data.baixado == true && request.resource.data.baixado == true)
-        || ((proximo == 'pedido' || proximo == 'cancelada')
-          && request.resource.data.baixado == false
-          && (!('consumo' in request.resource.data)
-            || (request.resource.data.consumo is list && request.resource.data.consumo.size() == 0)));
     }
 
     match /usuarios/{uid} {
@@ -115,16 +118,36 @@ service cloud.firestore {
         && request.resource.data.qtd > 0
         && request.resource.data.qtdAtual == request.resource.data.qtd;
       allow update: if daLoja(l) && (pode('estoque') || pode('encomendas'))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdAtual', 'validade'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qtdAtual', 'validade', 'qtd', 'fornecedor'])
         && request.resource.data.qtdAtual is number
         && request.resource.data.qtdAtual >= 0
-        && request.resource.data.qtdAtual <= resource.data.get('qtd', resource.data.qtdAtual);
+        && (!('qtd' in request.resource.data)
+          || (request.resource.data.qtd is number && request.resource.data.qtd > 0))
+        && request.resource.data.qtdAtual <= request.resource.data.get('qtd', resource.data.get('qtd', request.resource.data.qtdAtual));
+      allow delete: if daLoja(l) && pode('estoque') && pode('editar');
     }
 
     match /lojas/{l}/custos/{id} {
       allow create: if daLoja(l) && pode('estoque');
       allow read: if daLoja(l) && (pode('custos') || pode('financeiro'));
-      allow update, delete: if daLoja(l) && pode('custos');
+      allow update, delete: if daLoja(l) && (pode('custos') || (pode('estoque') && pode('editar')));
+    }
+
+    function edicaoFinanceiraValida() {
+      let alterados = request.resource.data.diff(resource.data).affectedKeys();
+      return pode('financeiro')
+        && resource.data.tipo in ['receita', 'despesa']
+        && !('encomendaId' in resource.data)
+        && request.resource.data.tipo == resource.data.tipo
+        && alterados.hasOnly(['descricao', 'valor', 'data'])
+        && request.resource.data.descricao is string
+        && request.resource.data.valor is number && request.resource.data.valor >= 0
+        && request.resource.data.data is string;
+    }
+    function exclusaoFinanceiraValida() {
+      return pode('financeiro')
+        && resource.data.tipo in ['receita', 'despesa']
+        && !('encomendaId' in resource.data);
     }
 
     match /lojas/{l}/movimentos/{id} {
@@ -132,7 +155,8 @@ service cloud.firestore {
       allow create: if daLoja(l) && (
         pode('estoque') || pode('custos') || pode('financeiro') || pode('encomendas')
       );
-      allow update, delete: if daLoja(l) && (pode('custos') || pode('encomendas'));
+      allow update: if daLoja(l) && (pode('custos') || pode('encomendas') || (pode('estoque') && pode('editar')) || edicaoFinanceiraValida());
+      allow delete: if daLoja(l) && (pode('custos') || pode('encomendas') || (pode('estoque') && pode('editar')) || exclusaoFinanceiraValida());
     }
 
     match /lojas/{l}/produtos/{id} {
@@ -144,7 +168,6 @@ service cloud.firestore {
       allow read: if daLoja(l) && (pode('encomendas') || pode('financeiro'));
       allow create: if daLoja(l) && pode('encomendas')
         && request.resource.data.status == 'pedido'
-        && request.resource.data.baixado == false
         && request.resource.data.itens is list
         && request.resource.data.itens.size() > 0
         && request.resource.data.total is number
@@ -153,10 +176,9 @@ service cloud.firestore {
         && request.resource.data.sinal >= 0
         && request.resource.data.sinal <= request.resource.data.total;
       allow update: if daLoja(l) && pode('encomendas')
-        && transicaoDeEncomendaValida()
-        && camposDeEncomendaValidos()
-        && (request.resource.data.status == resource.data.status || estoqueDaEncomendaConsistente());
-      allow delete: if daLoja(l) && pode('encomendas') && pode('editar') && resource.data.status != 'entregue';
+        && statusDeEncomendaValido()
+        && camposDeEncomendaValidos();
+      allow delete: if false;
     }
   }
 }

@@ -56,8 +56,17 @@
   <div class="finance-list-heading"><span class="mut">{{ $ctrl.lancamentos.length }} lançamento(s) neste período</span><button class="s" type="button" ng-click="$ctrl.mostrarLancamentos=!$ctrl.mostrarLancamentos">{{ $ctrl.mostrarLancamentos ? 'Minimizar lançamentos' : 'Mostrar lançamentos' }}</button></div>
   <div ng-if="$ctrl.mostrarLancamentos">
   <p class="mut" ng-if="!$ctrl.lancamentos.length">Nenhum lançamento neste período ainda.</p>
-  <div class="tb" ng-if="$ctrl.lancamentosVisiveis.length"><table><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr>
-    <tr ng-repeat="m in $ctrl.lancamentosVisiveis track by m.id"><td>{{ m.data | dataBr }}</td><td>{{ m.rotulo }}</td><td>{{ m.descricao }}</td><td>{{ m.valor | currency:'R$ ':2 }}</td></tr>
+  <div class="tb" ng-if="$ctrl.lancamentosVisiveis.length"><table><tr><th>Data</th><th>Horário</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th ng-if="$ctrl.temAcoesLancamento">Ações</th></tr>
+    <tr ng-repeat-start="m in $ctrl.lancamentosVisiveis track by m.id"><td>{{ m.data | dataBr }}</td><td>{{ (m.finalizadoEm || m.criadoEm) | horaLancamento }}</td><td>{{ m.rotulo }}</td><td>{{ m.descricao }}</td><td ng-class="{warn:m.tipo !== 'receita'}">{{ (m.tipo === 'receita' ? m.valor : -m.valor) | currency:'R$ ':2 }}</td><td ng-if="$ctrl.podeAcoesLancamento(m)"><div class="action-pair"><button class="s" type="button" ng-click="$ctrl.iniciarEdicaoLancamento(m)">Editar</button><button class="s danger" type="button" ng-click="$ctrl.excluirLancamento(m)">Excluir</button></div></td><td ng-if="!$ctrl.podeAcoesLancamento(m) && $ctrl.temAcoesLancamento"><span class="mut">—</span></td></tr>
+    <tr ng-repeat-end ng-if="m.editando"><td colspan="6"><form class="edit-inline finance-launch-edit" ng-submit="$ctrl.salvarEdicaoLancamento(m)">
+      <label ng-if="m.origem==='movimento'">Descrição<input ng-model="m.edicao.descricao" maxlength="160" required></label>
+      <label ng-if="m.origem==='compra'">Quantidade<input type="number" min="0.0001" step="any" ng-model="m.edicao.quantidade" required></label>
+      <label>Valor total (R$)<input type="number" min="0" step="0.01" ng-model="m.edicao.valor" required></label>
+      <label>Data<input br-date ng-model="m.edicao.data" placeholder="dd/mm/aaaa" required></label>
+      <label ng-if="m.origem==='compra'">Fornecedor<input ng-model="m.edicao.fornecedor"></label>
+      <label ng-if="m.origem==='compra'">Validade<input br-date ng-model="m.edicao.validade" placeholder="dd/mm/aaaa"></label>
+      <div class="full action-pair"><button class="p" type="submit">Salvar alterações</button><button class="s" type="button" ng-click="m.editando=false">Cancelar</button></div>
+    </form></td></tr>
   </table></div>
   <button class="s history-more" type="button" ng-if="$ctrl.lancamentosVisiveis.length < $ctrl.lancamentos.length" ng-click="$ctrl.verMaisLancamentos()">Ver mais lançamentos ({{ $ctrl.lancamentos.length - $ctrl.lancamentosVisiveis.length }} restantes)</button>
   </div>

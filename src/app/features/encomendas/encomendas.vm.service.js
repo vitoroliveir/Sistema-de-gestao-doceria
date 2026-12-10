@@ -8,7 +8,7 @@
           return {
             id: e.id, entrega: e.entrega, dataFinanceiro: e.dataFinanceiro, finalizadoEm: e.finalizadoEm, cliente: e.cliente, tel: e.tel || '',
             zap: e.tel ? 'https://wa.me/55' + String(e.tel).replace(/\D/g, '') : '',
-            itens: (e.itens || []).map(function (i) { return { qtd: i.qtd, nome: i.nome || Data.produto(i.prodId).nome || '(produto excluído)' }; }),
+            itens: (e.itens || []).map(function (i) { return { qtd: i.qtd, nome: Data.produto(i.prodId).nome || i.nome || '(produto excluído)' }; }),
             total: Data.totalEnc(e), sinal: e.sinal || 0, observacoes: e.observacoes || '', status: e.status, statusNome: STATUS[e.status] || e.status,
             comentarios: e.comentarios || []
           };

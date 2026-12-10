@@ -1,21 +1,22 @@
-<tz-cartao titulo="Nova encomenda">
+<tz-cartao titulo="{{ $ctrl.pedido ? 'Editar encomenda' : 'Nova encomenda' }}">
+  <p class="required-legend"><span aria-hidden="true">*</span> Campos obrigatórios</p>
   <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
-    <label>Cliente<input name="cliente" ng-model="$ctrl.e.cliente" required></label>
+    <label><span class="required-label">Cliente</span><input name="cliente" ng-model="$ctrl.e.cliente" required></label>
     <label>Telefone<input name="tel" ng-model="$ctrl.e.tel"></label>
-    <label>Data de entrega<input name="data" br-date ng-model="$ctrl.e.data" placeholder="dd/mm/aaaa" required></label>
-    <label>Hora<input name="hora" ng-model="$ctrl.e.hora" placeholder="hh:mm" ng-pattern="/^([01]\d|2[0-3]):[0-5]\d$/" required></label>
+    <label><span class="required-label">Data de entrega</span><input name="data" br-date ng-model="$ctrl.e.data" placeholder="dd/mm/aaaa" required></label>
+    <label><span class="required-label">Hora</span><input name="hora" ng-model="$ctrl.e.hora" br-time inputmode="numeric" maxlength="5" placeholder="hh:mm" required></label>
     <label>Sinal pago (R$)<input name="sinal" type="number" step="any" min="0" ng-model="$ctrl.e.sinal"></label>
-    <label>Pagamento<select name="forma" ng-model="$ctrl.e.forma"><option value="pix">Pix</option><option value="cartao">Cartão</option><option value="dinheiro">Dinheiro</option><option value="fiado">Fiado</option></select></label>
+    <label><span class="required-label">Pagamento</span><select name="forma" ng-model="$ctrl.e.forma" required><option value="pix">Pix</option><option value="cartao">Cartão</option><option value="dinheiro">Dinheiro</option><option value="fiado">Fiado</option></select></label>
     <label class="full">Observações do pedido<textarea name="observacoes" ng-model="$ctrl.e.observacoes" rows="3" maxlength="1000" placeholder="Detalhes, preferências ou instruções para este pedido"></textarea></label>
     <label class="full">Comentário inicial (opcional)<textarea name="comentarioInicial" ng-model="$ctrl.e.comentarioInicial" rows="2" maxlength="500" placeholder="Anote algo para a equipe acompanhar"></textarea></label>
     <p class="erro" ng-if="$ctrl.f.data.$error.parse">Data inválida. Use dd/mm/aaaa.</p>
-    <div class="full"><b>Itens</b>
-      <ul><li ng-repeat="i in $ctrl.e.itens">{{ i.qtd | number:2 }}× {{ $ctrl.nomeDe(i.prodId) }} <button type="button" class="s danger" ng-click="$ctrl.removerItem($index)">Remover</button></li></ul>
+    <div class="full"><b class="required-label">Itens</b><span class="required-hint">Adicione pelo menos um produto.</span>
+      <ul class="order-edit-items"><li ng-repeat="i in $ctrl.e.itens"><label>Quantidade<input type="number" min="0.0001" step="any" ng-model="i.qtd" required aria-label="Quantidade de {{ $ctrl.nomeDe(i.prodId) }}"></label><b>× {{ $ctrl.nomeDe(i.prodId) }}</b><button type="button" class="s danger" ng-click="$ctrl.removerItem($index)">Remover</button></li></ul>
       <p class="erro" ng-if="$ctrl.semItens">Selecione um produto e informe uma quantidade antes de salvar.</p></div>
     <label ng-if="$ctrl.produtos.length">Produto<select name="produto" ng-model="$ctrl.it.prodId" ng-options="p.id as (p.nome + ' · ' + (p.preco | currency:'R$ ':2)) for p in $ctrl.produtos"><option value="">Escolha um produto</option></select></label>
     <div class="select-empty" ng-if="!$ctrl.produtos.length"><b>Nenhum produto cadastrado</b><span>Cadastre um produto para poder adicioná-lo à encomenda.</span></div>
     <label>Quantidade<input name="qtdItem" type="number" step="any" min="0" ng-model="$ctrl.it.qtd"></label>
     <button type="button" class="s" ng-click="$ctrl.addItem()" ng-disabled="!$ctrl.produtos.length">Adicionar item à lista</button>
-    <div class="full row"><b>Total {{ $ctrl.total() | currency:'R$ ':2 }}</b><button class="p" ng-disabled="$ctrl.f.$invalid || !$ctrl.produtos.length">Salvar encomenda</button></div>
+    <div class="full order-form-footer"><b>Total {{ $ctrl.total() | currency:'R$ ':2 }}</b><div class="order-form-actions"><button class="s" type="button" ng-if="$ctrl.pedido" ng-click="$ctrl.onCancelar()">Cancelar edição</button><button class="p" ng-disabled="$ctrl.f.$invalid || !$ctrl.produtos.length">{{ $ctrl.pedido ? 'Salvar alterações' : 'Salvar encomenda' }}</button></div></div>
   </form>
 </tz-cartao>

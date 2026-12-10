@@ -8,8 +8,19 @@ describe('App (rotas, navegação e componente raiz)', () => {
 
   test('todas as rotas existem, apontam para a page certa e declaram a permissão', () => {
     const r = novo().get('$route').routes;
-    const esperado = { '/login': ['tz-login-page'], '/': ['tz-inicio-page'], '/estoque': ['tz-estoque-page', 'estoque'], '/produtos': ['tz-produtos-page', 'produtos'], '/encomendas': ['tz-encomendas-page', 'encomendas'], '/equipe': ['tz-equipe-page', 'dono'] };
-    Object.keys(esperado).forEach(k => { expect(r[k].template).toBe(`<${esperado[k][0]}></${esperado[k][0]}>`); expect(r[k].perm).toBe(esperado[k][1]); });
+    const esperado = { '/login': ['<tz-login-page></tz-login-page>'], '/': ['<tz-inicio-page></tz-inicio-page>'],
+      '/estoque': ['<tz-estoque-page secao="atual"></tz-estoque-page>', 'estoque'],
+      '/estoque/entrada': ['<tz-estoque-page secao="entrada"></tz-estoque-page>', 'estoque'],
+      '/estoque/saida': ['<tz-estoque-page secao="saida"></tz-estoque-page>', 'estoque'],
+      '/estoque/cadastro': ['<tz-estoque-page secao="cadastro"></tz-estoque-page>', 'estoque'],
+      '/estoque/atual': ['<tz-estoque-page secao="atual"></tz-estoque-page>', 'estoque'],
+      '/estoque/validade': ['<tz-estoque-page secao="validade"></tz-estoque-page>', 'estoque'],
+      '/produtos': ['<tz-produtos-page></tz-produtos-page>', 'produtos'],
+      '/encomendas': ['<tz-encomendas-page></tz-encomendas-page>', 'encomendas'],
+      '/encomendas/quadro': ['<tz-encomendas-page quadro="true"></tz-encomendas-page>', 'encomendas'],
+      '/financeiro': ['<tz-financeiro-page></tz-financeiro-page>'], '/equipe': ['<tz-equipe-page></tz-equipe-page>', 'dono'] };
+    Object.keys(esperado).forEach(k => { expect(r[k].template).toBe(esperado[k][0]); if (esperado[k][1]) expect(r[k].perm).toBe(esperado[k][1]); });
+    expect(r['/financeiro'].permAny).toEqual(['financeiro', 'custos']);
   });
   test('sem sessão, vai para o login', async () => { const t = novo(); await settle(t); expect(t.get('Auth').ready).toBe(true); expect(t.get('$location').path()).toBe('/login'); });
   test('login da dona leva ao início e carrega os dados da loja', async () => {

@@ -17,7 +17,7 @@ describe('index.html', () => {
     });
   });
   test('carrega AngularJS, rota, idioma pt-BR e Firebase antes do app', () => {
-    ['angular.min.js', 'angular-route.min.js', 'angular-locale_pt-br.min.js', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js', 'firebase-config.js']
+    ['angular.min.js', 'angular-route.min.js', 'angular-locale_pt-br.js', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js', 'firebase-config.js']
       .forEach(s => expect(html.indexOf(s)).toBeGreaterThan(-1) && expect(html.indexOf(s)).toBeLessThan(html.indexOf(INICIO)));
   });
   test('o app é iniciado por app.bootstrap.js (sem ng-app) e ele é o último script', () => {

@@ -27,6 +27,20 @@ describe('Est (estoque)', () => {
     expect(dados['lojas/L1/lotes/cedo'].qtdAtual).toBe(0); expect(dados['lojas/L1/lotes/tarde'].qtdAtual).toBe(800);
     expect(dados['lojas/L1/lotes/semval'].qtdAtual).toBe(200); expect(r.falta).toBe(0);
   });
+  test('editar saída recalcula consumo dos lotes e atualiza histórico', async () => {
+    const { t, Est, dados } = cenario(); let movimento, id;
+    Est.usar('farinha', 700, { receitaId: 'brownie', receitaNome: 'Brownie' }).then(r => { id = r.id; movimento = Object.assign({ id: r.id }, dados['lojas/L1/movimentos/' + r.id]); }); await settle(t);
+    await Est.editarUso(movimento, { quantidade: 900, receitaId: 'brownie', receitaNome: 'Brownie ajustado', observacao: 'Correção' }); await settle(t);
+    expect(dados['lojas/L1/lotes/cedo'].qtdAtual).toBe(0); expect(dados['lojas/L1/lotes/tarde'].qtdAtual).toBe(600);
+    expect(dados['lojas/L1/movimentos/' + id]).toMatchObject({ quantidade: 900, receitaNome: 'Brownie ajustado', observacao: 'Correção' });
+  });
+  test('excluir saída devolve exatamente o que o movimento consumiu', async () => {
+    const { t, Est, dados } = cenario(); let movimento, id;
+    Est.usar('farinha', 700).then(r => { id = r.id; movimento = Object.assign({ id: r.id }, dados['lojas/L1/movimentos/' + r.id]); }); await settle(t);
+    await Est.removerUso(movimento); await settle(t);
+    expect(dados['lojas/L1/lotes/cedo'].qtdAtual).toBe(500); expect(dados['lojas/L1/lotes/tarde'].qtdAtual).toBe(1000);
+    expect(dados['lojas/L1/movimentos/' + id]).toBeUndefined();
+  });
   test('usar mais do que existe zera os lotes e informa a falta', async () => {
     const { t, Est, dados } = cenario(); let r; Est.usar('farinha', 2000).then(x => { r = x; }); await settle(t);
     expect(r.falta).toBe(300); ['cedo', 'tarde', 'semval'].forEach(l => expect(dados['lojas/L1/lotes/' + l].qtdAtual).toBe(0));
@@ -38,16 +52,21 @@ describe('Est (estoque)', () => {
     expect(dados[novo]).toMatchObject({ insumoId: 'cacau', qtd: 500, qtdAtual: 500, validade: '2027-06-01', fornecedor: 'Mercado', data: '2026-12-04' });
     expect(dados['lojas/L1/custos/' + novo.split('/').pop()].custo).toBeCloseTo(0.03, 6);
   });
-  test('baixa de encomenda é proporcional ao rendimento da receita', () => {
-    const { Est } = cenario(); const r = Est.baixa({ itens: [{ prodId: 'brownie', qtd: 12 }] });
-    const soma = id => r.cons.filter(c => c.loteId === id).reduce((a, c) => a + c.qtd, 0);
-    expect(soma('cedo')).toBe(500); expect(soma('tarde')).toBe(100); expect(soma('cacau1')).toBe(400); expect(r.falta).toEqual([]);
+  test('editar entrada atualiza quantidade, saldo, custo unitário e histórico', async () => {
+    const { t, Est, dados } = cenario(); let movimento;
+    await Est.comprar({ insumoId: 'cacau', qtd: 100, total: 10, forn: 'Feira' }); await settle(t);
+    const caminho = Object.keys(dados).find(x => x.startsWith('lojas/L1/movimentos/auto') && dados[x].fornecedor === 'Feira'); movimento = Object.assign({ id: caminho.split('/').pop() }, dados[caminho]);
+    await Est.editarCompra(movimento, { quantidade: 150, valor: 30, fornecedor: 'Atacado', validade: '2027-02-01', data: movimento.data, observacao: 'Atualizada' }); await settle(t);
+    const lote = dados['lojas/L1/lotes/' + movimento.loteId];
+    expect(lote).toMatchObject({ qtd: 150, qtdAtual: 150, fornecedor: 'Atacado', validade: '2027-02-01' });
+    expect(dados['lojas/L1/custos/' + movimento.loteId].custo).toBeCloseTo(0.2, 6);
+    expect(dados['lojas/L1/movimentos/' + movimento.id]).toMatchObject({ quantidade: 150, valor: 30, observacao: 'Atualizada' });
   });
-  test('baixa de várias encomendas do mesmo ingrediente não usa o mesmo saldo duas vezes', () => {
-    const { Est } = cenario(); const r = Est.baixa({ itens: [{ prodId: 'brownie', qtd: 6 }, { prodId: 'brownie', qtd: 6 }] });
-    expect(r.cons.filter(c => c.loteId === 'cedo').reduce((a, c) => a + c.qtd, 0)).toBe(500);
-  });
-  test('baixa informa os insumos que não têm saldo suficiente', () => {
-    const { Est } = cenario(); expect(Est.baixa({ itens: [{ prodId: 'brownie', qtd: 60 }] }).falta).toEqual(['farinha', 'cacau']);
+  test('não exclui entrada cujo lote já teve saída', async () => {
+    const { t, Est, dados } = cenario(); await Est.comprar({ insumoId: 'cacau', qtd: 100, total: 10, validade: '2020-01-01' }); await settle(t);
+    const caminho = Object.keys(dados).find(x => x.startsWith('lojas/L1/movimentos/auto') && dados[x].insumoId === 'cacau'), mov = Object.assign({ id: caminho.split('/').pop() }, dados[caminho]);
+    await Est.usar('cacau', 10); await settle(t); let erro;
+    Est.removerCompra(mov).catch(e => { erro = e; }); await settle(t);
+    expect(erro.message).toContain('parte deste lote já foi consumida'); expect(dados['lojas/L1/lotes/' + mov.loteId]).toBeDefined();
   });
 });

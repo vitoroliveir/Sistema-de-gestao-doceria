@@ -19,7 +19,8 @@
         <ul><li ng-repeat="c in l.comentarios track by $index"><b>{{ c.autor }}</b> · {{ c.texto }}</li></ul>
         <form ng-submit="$ctrl.adicionarComentario(l)"><label>Adicionar comentário<textarea ng-model="l.novoComentario" rows="2"></textarea></label><button class="s">Salvar comentário</button></form>
       </details>
-      <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir({ linha: l })">Excluir encomenda</button>
+      <div class="order-actions action-pair" ng-if="$ctrl.podeEditar && l.status!=='cancelada'"><button type="button" class="s" ng-if="l.status!=='entregue'" ng-click="$ctrl.onEditar({ linha:l })">Editar encomenda</button>
+      <button type="button" class="s danger" ng-click="$ctrl.onExcluir({ linha: l })">Cancelar pedido</button></div>
     </article>
       <p class="mut" ng-if="statusKey!=='entregue' && !$ctrl.contagens[statusKey]">Nenhum pedido nesta etapa.</p>
       <article class="order-card arrastavel order-card-arquivado" ng-if="statusKey==='entregue'" draggable="true" data-order-id="{{l.id}}" ng-repeat="l in $ctrl.entreguesVisiveis track by l.id">
@@ -45,7 +46,6 @@
       <article class="cancelled-item" ng-repeat="l in $ctrl.canceladasVisiveis track by l.id">
         <div><b>{{ l.cliente }}</b><small>{{ l.entrega | dataHoraBr }} · {{ (l.itens || []).length }} item(ns)</small></div>
         <label>Etapa<select aria-label="Status" ng-model="l.status" ng-options="k as v for (k, v) in $ctrl.status" ng-change="$ctrl.onStatus({ linha: l, status: l.status })"></select></label>
-        <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir({ linha: l })">Excluir</button>
       </article>
       <button type="button" class="s archive-more" ng-if="$ctrl.canceladasVisiveis.length < $ctrl.canceladas.length" ng-click="$ctrl.maisCanceladas()">Carregar mais cancelados</button>
     </div>

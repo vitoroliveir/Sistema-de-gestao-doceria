@@ -1,8 +1,18 @@
 <tz-cartao>
-  <div class="row">
+  <div class="product-card-actions">
     <h2>{{ $ctrl.vm.nome }}</h2>
-    <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir()">Excluir</button>
+    <div class="action-pair">
+      <button type="button" class="s" ng-if="$ctrl.podeEditar && !$ctrl.editando" ng-click="$ctrl.iniciarEdicao()">Editar produto</button>
+      <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir()">Excluir</button>
+    </div>
   </div>
+  <form class="edit-inline" ng-if="$ctrl.editando" ng-submit="$ctrl.salvarEdicao()">
+    <label>Nome<input ng-model="$ctrl.edicao.nome" required></label>
+    <label>Preço (R$)<input type="number" min="0" step="any" ng-model="$ctrl.edicao.preco" required></label>
+    <label>Unidades por receita<input type="number" min="0.0001" step="any" ng-model="$ctrl.edicao.rend" required></label>
+    <label class="full">Observação<textarea ng-model="$ctrl.edicao.observacao" rows="2" maxlength="500"></textarea></label>
+    <button class="p">Salvar alterações</button><button type="button" class="s" ng-click="$ctrl.editando=false">Cancelar</button>
+  </form>
   <p>Preço {{ $ctrl.vm.preco | currency:'R$ ':2 }} · rende {{ $ctrl.vm.rend | number:2 }} un
     <span ng-if="$ctrl.verCustos"> · receita inteira {{ $ctrl.vm.custoReceita | currency:'R$ ':2 }} · custo/un {{ $ctrl.vm.custo | currency:'R$ ':2 }} ·
       <b ng-class="{warn: $ctrl.vm.margem < 0}">margem {{ $ctrl.vm.margem | currency:'R$ ':2 }}</b></span></p>

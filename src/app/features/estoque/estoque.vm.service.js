@@ -8,14 +8,14 @@
         return Data.insumos.slice().sort(porNome).map(function (i) {
           var saldo = Data.saldo(i.id);
           return {
-            id: i.id, nome: i.nome, marca: i.marca || '', tipo: i.tipo || 'Ingrediente', un: i.un, min: i.min || 0,
+            id: i.id, nome: i.nome, marca: i.marca || '', fornecedor: i.fornecedor || '', tipo: i.tipo || 'Ingrediente', un: i.un, min: i.min || 0,
             vegano: i.vegano !== false, alerg: i.alerg || [], saldo: saldo, validade: Data.validade(i.id),
             custoMedio: Data.custoMedio(i.id), acabando: i.min > 0 && saldo <= i.min
           };
         });
       },
       lotes: function () {
-        return Data.lotes.filter(function (l) { return l.qtdAtual > 0; })
+        return Data.lotesAtivos().filter(function (l) { return l.qtdAtual > 0; })
           .sort(function (a, b) { return (a.validade || '9999').localeCompare(b.validade || '9999'); })
           .map(function (l) {
             var i = Data.insumo(l.insumoId);

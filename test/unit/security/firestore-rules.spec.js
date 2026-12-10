@@ -22,19 +22,31 @@ describe('regras de segurança do Firestore (verificações estáticas)', () => 
     expect(rules).not.toMatch(/match\s+\/\{[^}]*\*\*\}/);
   });
 
-  test('encomendas só avançam pelas etapas previstas e preservam o estado da baixa', () => {
-    expect(rules).toMatch(/function transicaoDeEncomendaValida\(\)/);
-    expect(rules).toMatch(/anterior == 'pedido'.*proximo == 'em_producao'/s);
-    expect(rules).toMatch(/anterior == 'pronta'.*proximo == 'entregue'/s);
-    expect(rules).toMatch(/resource\.data\.baixado == true && request\.resource\.data\.baixado == true/);
+  test('encomendas podem mudar para qualquer etapa válida sem alterar o estoque', () => {
+    expect(rules).toMatch(/function statusDeEncomendaValido\(\)/);
+    expect(rules).toMatch(/\['pedido', 'em_producao', 'pronta', 'entregue', 'cancelada'\]/);
+    expect(rules).not.toContain('transicaoDeEncomendaValida');
     expect(rules).toMatch(/request\.resource\.data\.itens\.size\(\) > 0/);
-    expect(rules).toMatch(/alterados\.hasOnly\(\['status', 'baixado', 'consumo'\]\)/);
+    expect(rules).toMatch(/let detalhes = \['cliente', 'tel', 'entrega', 'sinal', 'forma', 'observacoes', 'itens', 'total'\]/);
+    expect(rules).toMatch(/alterados\.hasOnly\(detalhes\)/);
+    expect(rules).not.toContain('estoqueDaEncomendaConsistente');
     expect(rules).toMatch(/request\.resource\.data\.valorFinanceiro == resource\.data\.total/);
-    expect(rules).toMatch(/resource\.data\.status != 'entregue'/);
+    expect(rules).toMatch(/allow delete: if false/);
+    expect(rules).toMatch(/proximo == 'cancelada'.*request\.resource\.data\.canceladaEm is number/s);
   });
 
   test('lotes não aceitam quantidade negativa nem acima da quantidade recebida', () => {
     expect(rules).toMatch(/request\.resource\.data\.qtdAtual >= 0/);
-    expect(rules).toMatch(/request\.resource\.data\.qtdAtual <= resource\.data\.get\('qtd', resource\.data\.qtdAtual\)/);
+    expect(rules).toMatch(/request\.resource\.data\.qtdAtual <= request\.resource\.data\.get\('qtd', resource\.data\.get\('qtd', request\.resource\.data\.qtdAtual\)\)/);
+  });
+  test('estoque permite editar e excluir registros históricos apenas com permissão de edição', () => {
+    expect(rules).toMatch(/allow delete: if daLoja\(l\) && pode\('estoque'\) && pode\('editar'\)/);
+    expect(rules).toMatch(/pode\('custos'\) \|\| \(pode\('estoque'\) && pode\('editar'\)\)/);
+  });
+  test('financeiro pode editar e excluir lançamentos manuais sem alterar vendas de encomenda', () => {
+    expect(rules).toMatch(/function edicaoFinanceiraValida\(\)/);
+    expect(rules).toMatch(/function exclusaoFinanceiraValida\(\)/);
+    expect(rules).toMatch(/!\('encomendaId' in resource\.data\)/);
+    expect(rules).toMatch(/pode\('financeiro'\)/);
   });
 });

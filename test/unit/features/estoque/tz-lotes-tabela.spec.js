@@ -8,7 +8,7 @@ describe('tz-lotes-tabela', () => {
 
   test('sem lotes não desenha nada', () => expect(monta({ lotes: [] }).m.$('section')).toBeNull());
   test('mostra item, saldo, validade em dd/mm/aaaa e fornecedor', () => {
-    const { m } = monta(); expect(m.texto()).toContain('Farinha'); expect(m.texto()).toContain('400 g'); expect(m.texto()).toContain('Mercado');
+    const { m } = monta(); expect(m.texto()).toContain('Farinha'); expect(m.texto()).toContain('400,00 g'); expect(m.texto()).toContain('Mercado');
     expect(m.$$('input')[0].value).toBe('10/12/2026'); expect(m.$$('input')[1].value).toBe('');
   });
   test('editar a validade e sair do campo emite on-validade com a data ISO', async () => {

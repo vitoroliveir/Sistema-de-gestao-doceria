@@ -14,48 +14,55 @@ describe('Producao (status da encomenda × estoque)', () => {
     t.get('Data').start(); t.root.$digest(); P = t.get('Producao');
   });
 
-  test('em produção baixa pelos lotes que vencem primeiro e guarda o consumo', async () => {
+  test('em produção não faz movimento de estoque', async () => {
     P.mudarStatus('e1', 'em_producao'); await settle(t);
-    expect(L('cedo')).toBe(0); expect(L('tarde')).toBe(1400); expect(L('cacau')).toBe(600); expect(E()).toMatchObject({ status: 'em_producao', baixado: true }); expect(E().consumo.length).toBeGreaterThan(0);
+    expect(L('cedo')).toBe(500); expect(L('tarde')).toBe(1500); expect(L('cacau')).toBe(1000); expect(E()).toMatchObject({ status: 'em_producao', baixado: false });
   });
-  test('não baixa duas vezes', async () => { P.mudarStatus('e1', 'em_producao'); await settle(t); P.mudarStatus('e1', 'em_producao'); await settle(t); expect(L('cacau')).toBe(600); });
-  test('cancelar devolve aos mesmos lotes', async () => {
+  test('repetir a etapa mantém o estoque inalterado', async () => { P.mudarStatus('e1', 'em_producao'); await settle(t); P.mudarStatus('e1', 'em_producao'); await settle(t); expect(L('cacau')).toBe(1000); });
+  test('cancelar não movimenta o estoque', async () => {
     P.mudarStatus('e1', 'em_producao'); await settle(t); P.mudarStatus('e1', 'cancelada'); await settle(t);
-    expect([L('cedo'), L('tarde'), L('cacau')]).toEqual([500, 1500, 1000]); expect(E()).toMatchObject({ status: 'cancelada', baixado: false, consumo: [] });
+    expect([L('cedo'), L('tarde'), L('cacau')]).toEqual([500, 1500, 1000]); expect(E()).toMatchObject({ status: 'cancelada', baixado: false });
   });
-  test('voltar para pedido também devolve', async () => { P.mudarStatus('e1', 'em_producao'); await settle(t); P.mudarStatus('e1', 'pedido'); await settle(t); expect(L('cacau')).toBe(1000); });
-  test('não permite pular a produção nem entregar antes de pronto', async () => {
-    let erro;
-    P.mudarStatus('e1', 'pronta').catch(e => { erro = e; }); await settle(t);
-    expect(erro.message).toContain('Etapa inválida'); expect(E().status).toBe('pedido');
-    P.mudarStatus('e1', 'entregue').catch(e => { erro = e; }); await settle(t);
-    expect(erro.message).toContain('Etapa inválida'); expect(E().status).toBe('pedido');
+  test('voltar para pedido não movimenta estoque', async () => { P.mudarStatus('e1', 'em_producao'); await settle(t); P.mudarStatus('e1', 'pedido'); await settle(t); expect(L('cacau')).toBe(1000); });
+  test('permite mudar diretamente para qualquer etapa válida', async () => {
+    await P.mudarStatus('e1', 'pronta'); await settle(t); expect(E().status).toBe('pronta');
+    await P.mudarStatus('e1', 'cancelada'); await settle(t); expect(E().status).toBe('cancelada');
+    await P.mudarStatus('e1', 'em_producao'); await settle(t); expect(E().status).toBe('em_producao');
   });
-  test('entrega após produção cria uma única receita financeira', async () => {
+  test('rejeita uma etapa desconhecida sem alterar a encomenda', async () => {
+    let erro; P.mudarStatus('e1', 'invalida').catch(e => { erro = e; }); await settle(t);
+    expect(erro.message).toContain('etapa válida'); expect(E().status).toBe('pedido');
+  });
+  test('entrega após produção cria uma única receita financeira sem baixar estoque', async () => {
     P.mudarStatus('e1', 'em_producao'); await settle(t);
     P.mudarStatus('e1', 'pronta'); await settle(t);
     P.mudarStatus('e1', 'entregue'); await settle(t);
-    expect(E()).toMatchObject({ status: 'entregue', baixado: true });
+    expect(E()).toMatchObject({ status: 'entregue', baixado: false });
+    expect([L('cedo'), L('tarde'), L('cacau')]).toEqual([500, 1500, 1000]);
     expect(t.fb.dados['lojas/L1/movimentos/e1-receita']).toMatchObject({ tipo: 'receita', encomendaId: 'e1' });
     P.mudarStatus('e1', 'entregue'); await settle(t);
     expect(Object.keys(t.fb.dados).filter(k => k.startsWith('lojas/L1/movimentos/') && k.endsWith('-receita'))).toHaveLength(1);
   });
-  test('pedido pronto sem baixa de estoque não pode ser entregue', async () => {
+  test('pedido pronto pode ser entregue sem baixa automática de estoque', async () => {
     t.fb.semear('lojas/L1/encomendas/e1', { status: 'pronta', baixado: false }); t.root.$digest(); let erro;
-    P.mudarStatus('e1', 'entregue').catch(e => { erro = e; }); await settle(t);
-    expect(erro.message).toContain('baixa do estoque');
-    expect(E().status).toBe('pronta');
-    expect(t.fb.dados['lojas/L1/movimentos/e1-receita']).toBeUndefined();
+    await P.mudarStatus('e1', 'entregue').catch(e => { erro = e; }); await settle(t);
+    expect(erro).toBeUndefined(); expect(E().status).toBe('entregue'); expect(L('cacau')).toBe(1000);
+    expect(t.fb.dados['lojas/L1/movimentos/e1-receita']).toMatchObject({ tipo: 'receita' });
   });
-  test('estoque insuficiente impede iniciar a produção sem baixar nenhum lote', async () => {
+  test('voltar de entregue remove o lançamento financeiro e permite reabrir', async () => {
+    await P.mudarStatus('e1', 'entregue'); await settle(t);
+    expect(t.fb.dados['lojas/L1/movimentos/e1-receita']).toBeDefined();
+    await P.mudarStatus('e1', 'em_producao'); await settle(t);
+    expect(E().status).toBe('em_producao'); expect(t.fb.dados['lojas/L1/movimentos/e1-receita']).toBeUndefined();
+  });
+  test('estoque insuficiente não impede a mudança da etapa nem altera lotes', async () => {
     t.fb.semear('lojas/L1/lotes/cacau', { insumoId: 'c', qtdAtual: 100 }); t.root.$digest(); let erro;
     P.mudarStatus('e1', 'em_producao').catch(e => { erro = e; }); await settle(t);
-    expect(erro.message).toContain('Cacau');
-    expect(E()).toMatchObject({ status: 'pedido', baixado: false });
+    expect(erro).toBeUndefined(); expect(E()).toMatchObject({ status: 'em_producao', baixado: false });
     expect([L('cedo'), L('tarde'), L('cacau')]).toEqual([500, 1500, 100]);
   });
-  test('excluir encomenda baixada devolve o estoque; não baixada só apaga', async () => {
-    P.mudarStatus('e1', 'em_producao'); await settle(t); P.excluir('e1'); await settle(t); expect(E()).toBeUndefined(); expect(L('cacau')).toBe(1000);
+  test('excluir arquiva como cancelada e nunca movimenta estoque', async () => {
+    P.mudarStatus('e1', 'em_producao'); await settle(t); P.excluir('e1'); await settle(t); expect(E()).toMatchObject({ status: 'cancelada' }); expect(L('cacau')).toBe(1000);
   });
   test('id inexistente rejeita ao mudar status e é ignorado ao excluir', async () => {
     let erro; P.mudarStatus('nada', 'pedido').catch(e => { erro = e; }); P.excluir('nada'); await settle(t); expect(erro.message).toBe('Encomenda não encontrada.');

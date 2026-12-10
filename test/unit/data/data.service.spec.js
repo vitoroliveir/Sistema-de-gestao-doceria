@@ -26,7 +26,7 @@ describe('Data', () => {
   test('funcionário só recebe o que a permissão libera (sem custos, sem encomendas)', () => {
     const { Data } = cenario({ papel: 'func', perms: { estoque: true } });
     expect(Data.insumos).toHaveLength(2); expect(Data.lotes).toHaveLength(3);
-    expect(Data.custos).toEqual({}); expect(Data.produtos).toEqual([]); expect(Data.encomendas).toEqual([]);
+    expect(Data.custos).toEqual({}); expect(Data.produtos).toHaveLength(1); expect(Data.encomendas).toEqual([]);
   });
   test('funcionário de encomendas lê produtos, insumos e lotes (para a baixa), mas não custos', () => {
     const { Data } = cenario({ papel: 'func', perms: { encomendas: true } });
@@ -34,6 +34,14 @@ describe('Data', () => {
   });
   test('saldo soma os lotes do insumo', () => {
     const { Data } = cenario(dono); expect(Data.saldo('i1')).toBe(1500); expect(Data.saldo('i2')).toBe(0);
+  });
+  test('lotes e custos de ingrediente excluído deixam de compor estoque e receita', () => {
+    const { Data } = cenario(dono);
+    Data.insumos = Data.insumos.filter(i => i.id !== 'i1');
+    expect(Data.temInsumo('i1')).toBe(false);
+    expect(Data.lotesAtivos().map(l => l.insumoId)).not.toContain('i1');
+    expect(Data.saldo('i1')).toBe(0);
+    expect(Data.custoMedio('i1')).toBe(0);
   });
   test('validade devolve a mais próxima entre lotes com saldo', () => {
     const { Data } = cenario(dono); expect(Data.validade('i1')).toBe('2026-12-10'); expect(Data.validade('i2')).toBe('');

@@ -5,5 +5,5 @@
                  on-adicionar="$ctrl.adicionarIngrediente(c.id, insumoId, qtd)"
                  on-remover="$ctrl.removerIngrediente(c.id, insumoId)"
                  on-quantidade="$ctrl.alterarQuantidade(c.id, insumoId, qtd)"
-                 on-excluir="$ctrl.excluir(c)"></tz-produto-card>
+                 on-excluir="$ctrl.excluir(c)" on-editar="$ctrl.atualizarProduto(c.id, dados)"></tz-produto-card>
 <tz-cartao ng-if="!$ctrl.cards.length"><p class="mut">Nenhum produto cadastrado ainda.</p></tz-cartao>

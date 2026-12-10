@@ -19,13 +19,20 @@
     D.clear = function () { D.stop(); angular.extend(D, { insumos: [], lotes: [], custos: {}, produtos: [], encomendas: [], movimentos: [], erros: {} }); D.versao++; };
 
     D.insumo = function (id) { return D.insumos.filter(function (i) { return i.id === id; })[0] || {}; };
+    D.temInsumo = function (id) { return D.insumos.some(function (i) { return i.id === id; }); };
+    D.lotesAtivos = function () {
+      return D.lotes.filter(function (l) { return D.temInsumo(l.insumoId); });
+    };
     D.produto = function (id) { return D.produtos.filter(function (p) { return p.id === id; })[0] || { ficha: [] }; };
-    D.saldo = function (id) { return D.lotes.filter(function (l) { return l.insumoId === id; }).reduce(function (a, l) { return a + l.qtdAtual; }, 0); };
+    D.saldo = function (id) {
+      return D.lotesAtivos().filter(function (l) { return l.insumoId === id; }).reduce(function (a, l) { return a + l.qtdAtual; }, 0);
+    };
     D.validade = function (id) {
-      return D.lotes.filter(function (l) { return l.insumoId === id && l.qtdAtual > 0 && l.validade; }).map(function (l) { return l.validade; }).sort()[0] || '';
+      return D.lotesAtivos().filter(function (l) { return l.insumoId === id && l.qtdAtual > 0 && l.validade; }).map(function (l) { return l.validade; }).sort()[0] || '';
     };
     D.custoMedio = function (id) {
-      var v = D.lotes.filter(function (l) { return l.insumoId === id && l.qtdAtual > 0 && D.custos[l.id] != null; });
+      if (!D.temInsumo(id)) return 0;
+      var v = D.lotesAtivos().filter(function (l) { return l.insumoId === id && l.qtdAtual > 0 && D.custos[l.id] != null; });
       var q = v.reduce(function (a, l) { return a + l.qtdAtual; }, 0);
       return q ? v.reduce(function (a, l) { return a + l.qtdAtual * D.custos[l.id]; }, 0) / q : 0;
     };

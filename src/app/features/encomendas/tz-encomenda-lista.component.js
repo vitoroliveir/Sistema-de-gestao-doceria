@@ -3,13 +3,14 @@
   // Apresentação: linhas = EncomendasVm.linhas(); status = mapa { chave: rótulo }.
   // Emite on-status({ id, status }) e on-excluir({ linha }).
   angular.module('taiste.encomendas').component('tzEncomendaLista', {
-    bindings: { linhas: '<', status: '<', podeEditar: '<', onStatus: '&', onExcluir: '&', onComentario: '&', onMover: '&' },
+    bindings: { linhas: '<', status: '<', podeEditar: '<', onStatus: '&', onExcluir: '&', onComentario: '&', onMover: '&', onEditar: '&' },
     controller: function ($q) {
       var $ctrl = this;
       $ctrl.colunas = ['pedido', 'em_producao', 'pronta', 'entregue'];
       $ctrl.limiteEntregues = 5; $ctrl.limiteCanceladas = 5;
       $ctrl.mostrarEntregues = false; $ctrl.mostrarCanceladas = false;
-      function recente(a, b) { return (+b.finalizadoEm || Date.parse(b.entrega || '') || 0) - (+a.finalizadoEm || Date.parse(a.entrega || '') || 0); }
+      function instanteHistorico(pedido) { return (+pedido.canceladaEm || +pedido.finalizadoEm || +pedido.criadoEm || Date.parse(pedido.entrega || '') || 0); }
+      function recente(a, b) { return instanteHistorico(b) - instanteHistorico(a) || String(b.id || '').localeCompare(String(a.id || '')); }
       $ctrl.$onChanges = function () { $ctrl.atualizar(); };
       $ctrl.atualizar = function () {
         var linhas = $ctrl.linhas || [];

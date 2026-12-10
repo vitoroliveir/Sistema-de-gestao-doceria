@@ -9,6 +9,7 @@ describe('EstoqueVm', () => {
     s('insumos', 'f', { nome: 'Farinha', un: 'g', min: 500, tipo: 'Ingrediente', alerg: ['glúten'], vegano: true, marca: 'Tio João' });
     s('insumos', 'c', { nome: 'Caixa', un: 'un', min: 0, tipo: 'Embalagem', vegano: false });
     s('lotes', 'a', { insumoId: 'f', qtdAtual: 400, validade: '2026-12-20', fornecedor: 'Mercado' }); s('lotes', 'b', { insumoId: 'f', qtdAtual: 100, validade: '2026-12-10' });
+    s('lotes', 'apagado', { insumoId: 'ingrediente-apagado', qtdAtual: 200, validade: '2026-12-05' });
     s('lotes', 'z', { insumoId: 'c', qtdAtual: 0, validade: '' }); s('custos', 'a', { loteId: 'a', custo: 0.01 });
     t.get('Data').start(); t.root.$digest(); Vm = t.get('EstoqueVm');
   });

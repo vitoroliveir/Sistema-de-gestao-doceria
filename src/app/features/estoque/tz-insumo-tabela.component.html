@@ -2,14 +2,23 @@
   <p class="mut" ng-if="!$ctrl.itens.length">Nenhum item cadastrado ainda.</p>
   <div class="tb" ng-if="$ctrl.itens.length"><table>
     <tr><th>Item</th><th>Saldo</th><th>Mínimo</th><th>Vence primeiro</th><th ng-if="$ctrl.verCustos">Custo médio</th><th></th></tr>
-    <tr ng-repeat="i in $ctrl.itens track by i.id">
-      <td><b>{{ i.nome }}</b> <span class="mut">{{ i.marca }}</span><br>
+    <tr ng-repeat-start="i in $ctrl.itens track by i.id">
+      <td><b>{{ i.nome }}</b> <span class="mut">{{ i.marca }}</span><small ng-if="i.fornecedor"><br>Fornecedor: {{ i.fornecedor }}</small><br>
         <tz-etiqueta>{{ i.tipo }}</tz-etiqueta><tz-etiqueta tipo="alerta" ng-if="!i.vegano">não vegano</tz-etiqueta><tz-etiqueta tipo="alerta" ng-repeat="a in i.alerg">{{ a }}</tz-etiqueta></td>
       <td ng-class="{warn: i.acabando}">{{ i.saldo | number:2 }} {{ i.un }}</td>
       <td><input type="number" step="any" class="sm" aria-label="Estoque mínimo" ng-model="i.min" ng-blur="$ctrl.onMinimo({ item: i })" ng-disabled="!$ctrl.podeEditar"></td>
       <td>{{ i.validade | dataBr }}</td>
       <td ng-if="$ctrl.verCustos">{{ i.custoMedio | currency:'R$ ':2 }}/{{ i.un }}</td>
-      <td><button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.onExcluir({ item: i })">Excluir</button></td>
+      <td><div class="stock-item-actions action-pair" ng-if="$ctrl.podeEditar"><button type="button" class="s" ng-click="$ctrl.iniciarEdicao(i)">Editar</button><button type="button" class="s danger" ng-click="$ctrl.onExcluir({ item: i })">Excluir</button></div></td>
     </tr>
+    <tr ng-repeat-end ng-if="i.editando"><td ng-attr-colspan="{{ $ctrl.verCustos ? 6 : 5 }}"><form class="edit-inline" ng-submit="$ctrl.salvarEdicao(i)">
+      <label>Nome<input ng-model="i.edicao.nome" required></label><label>Marca<input ng-model="i.edicao.marca"></label><label>Fornecedor habitual<input ng-model="i.edicao.fornecedor"></label>
+      <label>Tipo<select ng-model="i.edicao.tipo"><option>Ingrediente</option><option>Embalagem</option><option>Material</option></select></label>
+      <label>Unidade<select ng-model="i.edicao.un"><option>g</option><option>ml</option><option>un</option></select></label>
+      <label>Estoque mínimo<input type="number" min="0" step="any" ng-model="i.edicao.min"></label>
+      <label>Alérgenos<input ng-model="i.edicao.alergTexto" ng-init="i.edicao.alergTexto=i.edicao.alerg.join(', ')"></label>
+      <label class="chk"><input type="checkbox" ng-model="i.edicao.vegano"> Vegano</label>
+      <div class="full row"><button class="p">Salvar item</button><button type="button" class="s" ng-click="$ctrl.cancelarEdicao(i)">Cancelar</button></div>
+    </form></td></tr>
   </table></div>
 </tz-cartao>

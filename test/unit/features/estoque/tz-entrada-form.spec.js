@@ -7,7 +7,7 @@ describe('tz-entrada-form', () => {
   const monta = (salvar = jest.fn(() => true)) => { const t = cria(['taiste.estoque']); return { t, m: montar(t, html, { op: opcoes, salvar }), salvar }; };
   const preenche = m => { m.escolhe('[name=insumo]', 'Farinha (500 g)'); m.digita('[name=qtd]', '500'); m.digita('[name=total]', '10'); m.digita('[name=forn]', 'Mercado'); };
 
-  test('lista os itens no seletor', () => expect(monta().m.$$('[name=insumo] option').map(o => o.text).filter(Boolean)).toEqual(['Farinha (500 g)', 'Cacau (0 g)']));
+  test('lista os itens no seletor', () => expect(monta().m.$$('[name=insumo] option').map(o => o.text)).toEqual(['Escolha um insumo', 'Farinha (500 g)', 'Cacau (0 g)']));
   test('com campos obrigatórios vazios o botão fica desabilitado e não envia', () => {
     const { m, salvar } = monta(); expect(m.$('button').disabled).toBe(true); m.envia('form'); expect(salvar).not.toHaveBeenCalled();
   });

@@ -1,10 +1,10 @@
 
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAFfr6DEvyb-rjhAr4D-R5O0oh-n9A0ZfY",
-  authDomain: "taiste-d2ee7.firebaseapp.com",
-  projectId: "taiste-d2ee7",
-  storageBucket: "taiste-d2ee7.firebasestorage.app",
-  messagingSenderId: "139197808908",
-  appId: "1:139197808908:web:4f91a604fba47b7fb44929",
-  measurementId: "G-ETBB90G1FY"
+  apiKey: "AIzaSyDcL5b1GtlUAtVuNJfk7bqhkYHHZw23w9g",
+  authDomain: "taistedocesveganos-1ac9c.firebaseapp.com",
+  projectId: "taistedocesveganos-1ac9c",
+  storageBucket: "taistedocesveganos-1ac9c.firebasestorage.app",
+  messagingSenderId: "954782387330",
+  appId: "1:954782387330:web:32f78482ed5de77b12789b",
+  measurementId: "G-EEN0CFVPGK"
 };

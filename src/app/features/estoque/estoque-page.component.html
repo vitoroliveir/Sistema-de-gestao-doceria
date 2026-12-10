@@ -9,8 +9,14 @@
   <div class="history-heading"><div><span class="eyebrow">MOVIMENTAÇÕES</span><h2>Histórico de entradas</h2><span class="tag">{{ $ctrl.entradas.length }} registros</span></div><button class="s" type="button" ng-click="$ctrl.mostrarHistoricoEntradas=!$ctrl.mostrarHistoricoEntradas">{{ $ctrl.mostrarHistoricoEntradas ? 'Minimizar histórico' : 'Mostrar histórico' }}</button></div>
   <div ng-if="$ctrl.mostrarHistoricoEntradas">
   <p class="mut" ng-if="!$ctrl.entradas.length">As entradas registradas aparecerão aqui.</p>
-  <div class="tb" ng-if="$ctrl.entradasVisiveis.length"><table><tr><th>Data</th><th>Insumo</th><th>Quantidade</th><th>Valor total</th><th>Fornecedor</th><th>Validade</th><th>Observação</th></tr>
-    <tr ng-repeat="e in $ctrl.entradasVisiveis track by e.id"><td>{{ e.data | dataBr }}</td><td>{{ e.insumoNome }}</td><td>{{ e.quantidade | number:2 }}</td><td>{{ e.valor | currency:'R$ ':2 }}</td><td>{{ e.fornecedor || '—' }}</td><td>{{ e.validade ? (e.validade | dataBr) : '—' }}</td><td>{{ e.observacao || '—' }}</td></tr>
+  <div class="tb" ng-if="$ctrl.entradasVisiveis.length"><table><tr><th>Data</th><th>Horário</th><th>Insumo</th><th>Quantidade</th><th>Valor total</th><th>Fornecedor</th><th>Validade</th><th>Observação</th><th></th></tr>
+    <tr ng-repeat-start="e in $ctrl.entradasVisiveis track by e.id"><td>{{ e.data | dataBr }}</td><td>{{ e.criadoEm | horaLancamento }}</td><td>{{ e.insumoNome }}</td><td>{{ e.quantidade | number:2 }}</td><td>{{ e.valor | currency:'R$ ':2 }}</td><td>{{ e.fornecedor || '—' }}</td><td>{{ e.validade ? (e.validade | dataBr) : '—' }}</td><td>{{ e.observacao || '—' }}</td><td><div class="action-pair" ng-if="$ctrl.podeEditar && e.loteId"><button type="button" class="s" ng-click="$ctrl.prepararEdicaoEntrada(e)">Editar</button><button type="button" class="s danger" ng-click="$ctrl.excluirEntrada(e)">Excluir</button></div></td></tr>
+    <tr ng-repeat-end ng-if="e.editando"><td colspan="9"><form class="edit-inline" ng-submit="$ctrl.salvarEntradaUI(e)">
+      <label>Quantidade<input type="number" min="0.0001" step="any" ng-model="e.edicao.quantidade" required></label><label>Valor total (R$)<input type="number" min="0" step="any" ng-model="e.edicao.valor" required></label>
+      <label>Fornecedor<input ng-model="e.edicao.fornecedor"></label><label>Data (aaaa-mm-dd)<input ng-model="e.edicao.data"></label><label>Validade (aaaa-mm-dd)<input ng-model="e.edicao.validade"></label>
+      <label class="full">Observação<textarea ng-model="e.edicao.observacao" maxlength="500"></textarea></label>
+      <div class="full row"><button class="p">Salvar entrada</button><button type="button" class="s" ng-click="e.editando=false">Cancelar</button></div>
+    </form></td></tr>
   </table></div>
   <button class="s history-more" type="button" ng-if="$ctrl.entradasVisiveis.length < $ctrl.entradas.length" ng-click="$ctrl.maisEntradas()">Ver mais entradas</button>
   </div>
@@ -20,13 +26,19 @@
   <div class="history-heading"><div><span class="eyebrow">MOVIMENTAÇÕES</span><h2>Histórico de saídas</h2><span class="tag">{{ $ctrl.saidas.length }} registros</span></div><button class="s" type="button" ng-click="$ctrl.mostrarHistoricoSaidas=!$ctrl.mostrarHistoricoSaidas">{{ $ctrl.mostrarHistoricoSaidas ? 'Minimizar histórico' : 'Mostrar histórico' }}</button></div>
   <div ng-if="$ctrl.mostrarHistoricoSaidas">
   <p class="mut" ng-if="!$ctrl.saidas.length">As saídas registradas aparecerão aqui com a receita associada.</p>
-  <div class="tb" ng-if="$ctrl.saidasVisiveis.length"><table><tr><th>Data</th><th>Insumo</th><th>Quantidade</th><th>Receita preparada</th><th>Observação</th></tr>
-    <tr ng-repeat="s in $ctrl.saidasVisiveis track by s.id"><td>{{ s.data | dataBr }}</td><td>{{ s.insumoNome }}</td><td>{{ s.quantidade | number:2 }} {{ s.unidade }}</td><td>{{ s.receitaNome }}</td><td><span ng-if="s.observacao">{{ s.observacao }}</span><span ng-if="!s.observacao && s.solicitada > s.quantidade">Parcial: faltou {{ s.solicitada - s.quantidade | number:2 }}</span><span ng-if="!s.observacao && s.solicitada <= s.quantidade">—</span></td></tr>
+  <div class="tb" ng-if="$ctrl.saidasVisiveis.length"><table><tr><th>Data</th><th>Horário</th><th>Insumo</th><th>Quantidade</th><th>Receita preparada</th><th>Observação</th><th></th></tr>
+    <tr ng-repeat-start="s in $ctrl.saidasVisiveis track by s.id"><td>{{ s.data | dataBr }}</td><td>{{ s.criadoEm | horaLancamento }}</td><td>{{ s.insumoNome }}</td><td>{{ s.quantidade | number:2 }} {{ s.unidade }}</td><td>{{ s.receitaNome }}</td><td><span ng-if="s.observacao">{{ s.observacao }}</span><span ng-if="!s.observacao && s.solicitada > s.quantidade">Parcial: faltou {{ s.solicitada - s.quantidade | number:2 }}</span><span ng-if="!s.observacao && s.solicitada <= s.quantidade">—</span></td><td><div class="action-pair" ng-if="$ctrl.podeEditar"><button type="button" class="s" ng-click="$ctrl.prepararEdicaoSaida(s)">Editar</button><button type="button" class="s danger" ng-click="$ctrl.excluirSaida(s)">Excluir</button></div></td></tr>
+    <tr ng-repeat-end ng-if="s.editando"><td colspan="7"><form class="edit-inline" ng-submit="$ctrl.salvarSaidaUI(s)">
+      <label>Quantidade<input type="number" min="0.0001" step="any" ng-model="s.edicao.quantidade" required></label>
+      <label>Receita preparada<select ng-model="s.edicao.receitaId" ng-options="r.id as r.nome for r in $ctrl.receitas"><option value="">Sem receita</option></select></label>
+      <label class="full">Observação<textarea ng-model="s.edicao.observacao" maxlength="500"></textarea></label>
+      <div class="full row"><button class="p">Salvar saída</button><button type="button" class="s" ng-click="s.editando=false">Cancelar</button></div>
+    </form></td></tr>
   </table></div>
   <button class="s history-more" type="button" ng-if="$ctrl.saidasVisiveis.length < $ctrl.saidas.length" ng-click="$ctrl.maisSaidas()">Ver mais saídas</button>
   </div>
 </section>
 <tz-insumo-form ng-if="$ctrl.secao==='cadastro' && $ctrl.podeEditar" on-salvar="$ctrl.cadastrarInsumo(dados)"></tz-insumo-form>
 <p class="mut" ng-if="$ctrl.secao==='cadastro' && !$ctrl.podeEditar">Você não tem permissão para cadastrar itens.</p>
-<tz-insumo-tabela ng-if="$ctrl.secao==='atual'" itens="$ctrl.insumos" pode-editar="$ctrl.podeEditar" ver-custos="$ctrl.verCustos" on-minimo="$ctrl.salvarMinimo(item)" on-excluir="$ctrl.excluirInsumo(item)"></tz-insumo-tabela>
+<tz-insumo-tabela ng-if="$ctrl.secao==='atual'" itens="$ctrl.insumos" pode-editar="$ctrl.podeEditar" ver-custos="$ctrl.verCustos" on-minimo="$ctrl.salvarMinimo(item)" on-excluir="$ctrl.excluirInsumo(item)" on-editar="$ctrl.atualizarInsumo(item, dados)"></tz-insumo-tabela>
 <tz-lotes-tabela ng-if="$ctrl.secao==='validade'" lotes="$ctrl.lotesValidade" pode-editar="$ctrl.podeEditar" on-validade="$ctrl.salvarValidade(lote)" on-descartar="$ctrl.descartarLote(lote)"></tz-lotes-tabela>

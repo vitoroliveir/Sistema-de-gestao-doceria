@@ -4,6 +4,7 @@
     <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
       <label>Nome<input name="nome" ng-model="$ctrl.n.nome" required></label>
       <label>Marca<input name="marca" ng-model="$ctrl.n.marca"></label>
+      <label>Fornecedor habitual<input name="fornecedor" ng-model="$ctrl.n.fornecedor" placeholder="Opcional"></label>
       <label>Tipo<select name="tipo" ng-model="$ctrl.n.tipo"><option>Ingrediente</option><option>Embalagem</option><option>Material</option></select></label>
       <label>Unidade<select name="un" ng-model="$ctrl.n.un"><option>g</option><option>ml</option><option>un</option></select></label>
       <label>Estoque mínimo<input name="min" type="number" step="any" ng-model="$ctrl.n.min"></label>

@@ -14,7 +14,7 @@ describe('tz-inicio-page', () => {
 
   test('dona vê encomendas e alertas de estoque', () => {
     const t = monta({ papel: 'dono' }).texto();
-    expect(t).toContain('Maria'); expect(t).toContain('Farinha: 400 g até 10/12/2026'); expect(t).toContain('Farinha: 400 de 500 g');
+    expect(t).toContain('Maria'); expect(t).toContain('Farinha: 400,00 g até 10/12/2026'); expect(t).toContain('Farinha: 400,00 de 500,00 g');
   });
   test('funcionário só de encomendas não vê o bloco de estoque', () => {
     const t = monta({ papel: 'func', perms: { encomendas: true } }).texto(); expect(t).toContain('Maria'); expect(t).not.toContain('Atenção no estoque');

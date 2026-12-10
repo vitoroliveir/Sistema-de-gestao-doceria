@@ -2,11 +2,8 @@ const { carrega, cria, settle, montar } = require('../../../helpers/injector');
 carrega();
 
 describe('tz-produtos-page', () => {
-  let confirma;
-  beforeEach(() => { confirma = jest.spyOn(window, 'confirm').mockReturnValue(true); });
-  afterEach(() => confirma.mockRestore());
   function monta(perfil = { papel: 'dono' }) {
-    const t = cria(['taiste.produtos']); const Auth = t.get('Auth'); Auth.loja = 'L1'; Auth.perfil = perfil;
+    const t = cria(['taiste.produtos']); const Auth = t.get('Auth'); Auth.loja = 'L1'; Auth.perfil = perfil; jest.spyOn(t.get('Confirmacao'), 'perguntar').mockResolvedValue(true);
     const s = (c, id, o) => t.fb.semear(`lojas/L1/${c}/${id}`, o);
     s('insumos', 'f', { nome: 'Farinha', un: 'g' }); s('insumos', 'o', { nome: 'Ovo', un: 'un' });
     s('produtos', 'p1', { nome: 'Brownie', preco: 5, rend: 6, ficha: [{ insumoId: 'f', qtd: 300 }] }); t.get('Data').start();
@@ -18,7 +15,12 @@ describe('tz-produtos-page', () => {
   test('funcionário sem editar não vê o formulário de novo produto', () => expect(monta({ papel: 'func', perms: { produtos: true } }).m.$('tz-produto-form')).toBeNull());
   test('criar grava produto com receita vazia e rendimento mínimo 1', async () => {
     const { t, c } = monta(); c.criar({ nome: 'Cookie', preco: '4.5' }); await settle(t);
-    const k = Object.keys(t.fb.dados).find(x => x.startsWith('lojas/L1/produtos/auto')); expect(t.fb.dados[k]).toEqual({ nome: 'Cookie', preco: 4.5, rend: 1, ficha: [] });
+    const k = Object.keys(t.fb.dados).find(x => x.startsWith('lojas/L1/produtos/auto')); expect(t.fb.dados[k]).toEqual({ nome: 'Cookie', preco: 4.5, rend: 1, ficha: [], observacao: '' });
+  });
+  test('editar os dados básicos atualiza o mesmo produto armazenado', async () => {
+    const { t, c } = monta();
+    await c.atualizarProduto('p1', { nome: 'Brownie família', preco: '7.5', rend: 8, observacao: 'Caixa grande' }); await settle(t);
+    expect(p1(t)).toMatchObject({ nome: 'Brownie família', preco: 7.5, rend: 8, observacao: 'Caixa grande' });
   });
   test('adicionar ingrediente novo e trocar a quantidade de um existente', async () => {
     const { t, c } = monta(); c.adicionarIngrediente('p1', 'o', 2); await settle(t); expect(p1(t).ficha).toEqual([{ insumoId: 'f', qtd: 300 }, { insumoId: 'o', qtd: 2 }]);
@@ -29,7 +31,7 @@ describe('tz-produtos-page', () => {
     c.removerIngrediente('p1', 'f'); await settle(t); expect(p1(t).ficha).toEqual([]);
   });
   test('excluir pede confirmação', async () => {
-    const { t, c } = monta(); confirma.mockReturnValueOnce(false); c.excluir({ id: 'p1', nome: 'Brownie' }); await settle(t); expect(p1(t)).toBeDefined();
+    const { t, c } = monta(); t.get('Confirmacao').perguntar.mockResolvedValueOnce(false); c.excluir({ id: 'p1', nome: 'Brownie' }); await settle(t); expect(p1(t)).toBeDefined();
     c.excluir({ id: 'p1', nome: 'Brownie' }); await settle(t); expect(p1(t)).toBeUndefined();
   });
   test('erro do banco vira aviso e devolve false', async () => {
@@ -37,4 +39,5 @@ describe('tz-produtos-page', () => {
     t.fb.Fb.fs.collection = n => { const col = orig(n); return n === 'lojas' ? { doc: id => ({ collection: cn => ({ doc: did => ({ set: () => Promise.reject({ code: 'permission-denied' }) }), add: () => Promise.reject({ code: 'permission-denied' }), onSnapshot: () => () => {} }) }) } : col; };
     const r = []; c.criar({ nome: 'X', preco: 1 }).then(x => r.push(x)); await settle(t); expect(r).toEqual([false]); expect(t.get('Aviso').msg).toBe('Você não tem permissão para isso.');
   });
+  afterEach(() => jest.restoreAllMocks());
 });

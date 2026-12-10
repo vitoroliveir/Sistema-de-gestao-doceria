@@ -5,7 +5,7 @@
     return {
       vencendo: function (dias) {
         var lim = Util.daquiADias(dias == null ? 14 : dias);
-        return Data.lotes.filter(function (l) { return l.qtdAtual > 0 && l.validade && l.validade <= lim; })
+        return Data.lotesAtivos().filter(function (l) { return l.qtdAtual > 0 && l.validade && l.validade <= lim; })
           .sort(function (a, b) { return a.validade.localeCompare(b.validade); })
           .map(function (l) { var i = Data.insumo(l.insumoId); return { id: l.id, nome: i.nome, un: i.un, qtdAtual: l.qtdAtual, validade: l.validade }; });
       },

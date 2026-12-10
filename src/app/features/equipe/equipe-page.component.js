@@ -2,7 +2,7 @@
   'use strict';
   // Container da equipe (só a dona): cria funcionários, ajusta permissões e remove.
   angular.module('taiste.equipe').component('tzEquipePage', {
-    controller: function ($scope, $window, Auth, Equipe, Aviso, Util, PERMS) {
+    controller: function ($scope, Auth, Equipe, Aviso, Util, PERMS, Confirmacao) {
       var $ctrl = this;
       $ctrl.perms = PERMS; $ctrl.lista = [];
       var parar = Equipe.observar(function (l) { $scope.$applyAsync(function () { $ctrl.lista = l; }); });
@@ -16,7 +16,7 @@
         return Equipe.atualizar(u.id, { perms: u.perms, cargo: u.cargo || '' }).then(function () { Aviso.dizer('Permissões salvas.'); });
       };
       $ctrl.remover = function (u) {
-        return $window.confirm('Remover ' + u.nome + '? Ele perde o acesso à loja.') ? Equipe.remover(u.id) : null;
+        return Confirmacao.perguntar({ titulo: 'Remover funcionário', mensagem: 'Remover ' + u.nome + '? Ele perderá o acesso à loja.', acao: 'Remover funcionário', perigosa: true }).then(function (ok) { return ok ? Equipe.remover(u.id) : null; });
       };
     },
     templateUrl: 'src/app/features/equipe/equipe-page.component.html'

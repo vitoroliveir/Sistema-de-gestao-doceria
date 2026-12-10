@@ -3,10 +3,13 @@
   // Apresentação: um produto com receita. vm vem de ProdutosVm.cards(); insumos: [{ id, rotulo }].
   // Emite: on-adicionar({insumoId,qtd}), on-remover({insumoId}), on-quantidade({insumoId,qtd}), on-excluir().
   angular.module('taiste.produtos').component('tzProdutoCard', {
-    bindings: { vm: '<', insumos: '<', podeEditar: '<', verCustos: '<', onAdicionar: '&', onRemover: '&', onQuantidade: '&', onExcluir: '&' },
+    bindings: { vm: '<', insumos: '<', podeEditar: '<', verCustos: '<', onAdicionar: '&', onRemover: '&', onQuantidade: '&', onExcluir: '&', onEditar: '&' },
     controller: function ($q) {
       var $ctrl = this;
       $ctrl.novo = {};
+      $ctrl.editando = false;
+      $ctrl.iniciarEdicao = function () { $ctrl.edicao = { nome: $ctrl.vm.nome, preco: $ctrl.vm.preco, rend: $ctrl.vm.rend, observacao: $ctrl.vm.observacao }; $ctrl.editando = true; };
+      $ctrl.salvarEdicao = function () { return $q.when($ctrl.onEditar({ dados: angular.copy($ctrl.edicao) })).then(function (ok) { if (ok !== false) $ctrl.editando = false; }); };
       $ctrl.adicionar = function () {
         if (!$ctrl.novo.insumoId || !($ctrl.novo.qtd > 0)) return null;
         return $q.when($ctrl.onAdicionar({ insumoId: $ctrl.novo.insumoId, qtd: +$ctrl.novo.qtd })).then(function (ok) { if (ok !== false) $ctrl.novo = {}; });

@@ -1,0 +1,11 @@
+<div class="confirm-overlay" ng-if="$ctrl.confirmacao.estado.aberta" ng-click="$ctrl.confirmacao.cancelar()">
+  <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" ng-click="$event.stopPropagation()">
+    <span class="confirm-icon" aria-hidden="true">!</span>
+    <h2 id="confirm-title">{{ $ctrl.confirmacao.estado.titulo }}</h2>
+    <p>{{ $ctrl.confirmacao.estado.mensagem }}</p>
+    <div class="confirm-actions">
+      <button class="s" type="button" ng-click="$ctrl.confirmacao.cancelar()">Cancelar</button>
+      <button class="p" type="button" ng-class="{danger:$ctrl.confirmacao.estado.perigosa}" ng-click="$ctrl.confirmacao.confirmar()">{{ $ctrl.confirmacao.estado.acao }}</button>
+    </div>
+  </section>
+</div>
