@@ -1,11 +1,21 @@
 <tz-cartao titulo="Novo funcionário">
-  <form name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
-    <label>Nome<input name="nome" ng-model="$ctrl.n.nome" required></label>
-    <label>Função<input name="cargo" ng-model="$ctrl.n.cargo" placeholder="ex.: confeiteira"></label>
-    <label>E-mail<input name="email" type="email" ng-model="$ctrl.n.email" required></label>
-    <label>Senha inicial<input name="senha" type="password" minlength="6" ng-model="$ctrl.n.senha" required></label>
-    <div class="full"><b>O que esta pessoa pode acessar</b></div>
-    <label class="chk" ng-repeat="p in $ctrl.perms"><input type="checkbox" ng-model="$ctrl.n.perms[p[0]]"> {{ p[1] }}</label>
-    <button class="p" ng-disabled="$ctrl.f.$invalid">Criar funcionário</button>
+  <form class="equipe-edicao" name="$ctrl.f" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+    <p class="mut">Informe os dados de acesso. A pessoa entra com este e-mail e esta senha, e pode trocá-la depois.</p>
+    <div class="equipe-campos">
+      <label>Nome<input name="nome" ng-model="$ctrl.n.nome" maxlength="120" required></label>
+      <label>Função<input name="cargo" ng-model="$ctrl.n.cargo" maxlength="60" placeholder="ex.: confeiteira"></label>
+      <label>E-mail<input name="email" type="email" ng-model="$ctrl.n.email" required></label>
+      <label>Senha inicial<input name="senha" type="password" minlength="8" placeholder="8+ caracteres, com letras e números" ng-model="$ctrl.n.senha" autocomplete="new-password" required></label>
+    </div>
+    <fieldset class="equipe-perms">
+      <legend>O que esta pessoa pode acessar</legend>
+      <label class="perm-op" ng-repeat="p in $ctrl.perms track by p[0]">
+        <input type="checkbox" ng-model="$ctrl.n.perms[p[0]]"><span><b>{{ p[1] }}</b><small>{{ p[2] }}</small></span>
+      </label>
+    </fieldset>
+    <div class="equipe-form-acoes">
+      <button class="p" ng-disabled="$ctrl.f.$invalid">Criar funcionário</button>
+      <button class="s" type="button" ng-click="$ctrl.onCancelar()">Cancelar</button>
+    </div>
   </form>
 </tz-cartao>

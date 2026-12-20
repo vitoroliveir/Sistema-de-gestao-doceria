@@ -9,6 +9,10 @@ describe('br-date', () => {
     const digita = async v => { el.val(v); el.triggerHandler('input'); await new Promise(r => setTimeout(r, 5)); scope.$digest(); };
     return { scope, el, digita };
   }
+  test('recusa ano absurdo (0001) e dia inexistente', async () => {
+    const { scope, digita } = monta(''); await digita('25120001'); expect(scope.m).toBeUndefined(); await digita('31022026'); expect(scope.m).toBeUndefined();
+    await digita('29022028'); expect(scope.m).toBe('2028-02-29');
+  });
   test('mostra o modelo ISO como dd/mm/aaaa', () => expect(monta('2026-12-25').el.val()).toBe('25/12/2026'));
   test('aplica a máscara enquanto digita', async () => {
     const { el, digita } = monta(''); await digita('2512'); expect(el.val()).toBe('25/12'); await digita('25122026'); expect(el.val()).toBe('25/12/2026');

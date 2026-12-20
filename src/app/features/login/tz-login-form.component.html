@@ -18,11 +18,12 @@
         <label ng-if="$ctrl.modo === 'novo'">Seu nome<input name="nome" ng-model="$ctrl.u.nome" autocomplete="name" placeholder="Como podemos chamar você?" required></label>
         <label ng-if="$ctrl.modo === 'novo'">Nome da loja<input name="loja" ng-model="$ctrl.u.loja" autocomplete="organization" placeholder="Nome da sua doceria" required></label>
         <label>E-mail<input name="email" type="email" ng-model="$ctrl.u.email" autocomplete="email" placeholder="voce@exemplo.com" required></label>
-        <label>Senha<input name="senha" type="password" ng-model="$ctrl.u.senha" autocomplete="{{ $ctrl.modo === 'novo' ? 'new-password' : 'current-password' }}" placeholder="{{ $ctrl.modo === 'novo' ? 'Pelo menos 6 caracteres' : 'Digite sua senha' }}" minlength="6" required></label>
+        <label>Senha<input name="senha" type="password" ng-model="$ctrl.u.senha" autocomplete="{{ $ctrl.modo === 'novo' ? 'new-password' : 'current-password' }}" placeholder="{{ $ctrl.modo === 'novo' ? 'Pelo menos 8 caracteres, com letras e números' : 'Digite sua senha' }}" minlength="6" required></label>
         <p class="login-error" role="alert" ng-if="$ctrl.erro">{{ $ctrl.erro }}</p>
         <button class="p login-submit" ng-disabled="$ctrl.ocupado || $ctrl.f.$invalid"><span ng-if="!$ctrl.ocupado">{{ $ctrl.modo === 'novo' ? 'Criar minha loja' : 'Entrar na minha conta' }}</span><span ng-if="$ctrl.ocupado">Aguarde…</span><span aria-hidden="true" ng-if="!$ctrl.ocupado">→</span></button>
       </form>
-      <div class="login-switch"><span>{{ $ctrl.modo === 'novo' ? 'Já tem uma conta?' : 'É seu primeiro acesso?' }}</span><a href ng-click="$ctrl.onAlternar()">{{ $ctrl.modo === 'novo' ? 'Entrar' : 'Criar minha loja' }}</a></div>
+      <div class="login-switch" ng-if="$ctrl.cadastroAberto || $ctrl.modo === 'novo'"><span>{{ $ctrl.modo === 'novo' ? 'Já tem uma conta?' : 'É seu primeiro acesso?' }}</span><a href ng-click="$ctrl.onAlternar()">{{ $ctrl.modo === 'novo' ? 'Entrar' : 'Criar minha loja' }}</a></div>
+      <p class="mut login-closed" ng-if="!$ctrl.cadastroAberto && $ctrl.modo !== 'novo'">Não tem acesso? Peça para a dona da loja criar o seu em Equipe.</p>
       <div class="login-secure"><span aria-hidden="true">◆</span> Acesso protegido para sua equipe</div>
     </div>
   </div>

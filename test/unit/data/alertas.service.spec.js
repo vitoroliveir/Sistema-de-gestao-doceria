@@ -20,7 +20,7 @@ describe('Alertas', () => {
 
   test('vencendo: só lotes com saldo dentro do prazo, do mais urgente ao menos, com nome do item', () => {
     expect(Alertas.vencendo(14).map(l => l.id)).toEqual(['d', 'a']);
-    expect(Alertas.vencendo(14)[1]).toEqual({ id: 'a', nome: 'Farinha', un: 'g', qtdAtual: 400, validade: '2026-12-10' });
+    expect(Alertas.vencendo(14)[1]).toEqual({ id: 'a', nome: 'Farinha', un: 'g', qtdAtual: 400, validade: '2026-12-10', prazo: { dias: 6, texto: 'Falta 6 dias para vencer', estado: 'alerta' } });
   });
   test('vencendo respeita o número de dias', () => expect(Alertas.vencendo(2).map(l => l.id)).toEqual(['d']));
   test('vencimentos de ingrediente excluído não aparecem nos avisos', () => {

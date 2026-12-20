@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  // Janela modal de confirmação (estado vem do serviço Confirmacao). Fecha com o botão de cancelar ou a tecla Esc.
   angular.module('taiste.ui').component('tzConfirmacao', {
     controller: function ($document, Confirmacao) {
       this.confirmacao = Confirmacao;

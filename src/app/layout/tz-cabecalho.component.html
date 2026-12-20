@@ -1,15 +1,24 @@
 <div class="bar">
-  <a class="brand-lockup" href="#!/" aria-label="Taiste, início">
+  <button type="button" class="menu-burger" ng-click="$ctrl.onGaveta()" ng-attr-aria-label="{{ $ctrl.gavetaAberta ? 'Fechar menu' : 'Abrir menu' }}" aria-expanded="{{ !!$ctrl.gavetaAberta }}"><span aria-hidden="true"></span></button>
+<a class="brand-lockup" href="#!/" aria-label="Taiste, início">
     <span class="brand-mark">T</span><span class="brand-copy"><b>Taiste</b><small>Gestão da doceria</small></span>
   </a>
-  <div class="header-actions">
+  <button type="button" class="menu-toggle" ng-click="$ctrl.onMenu()" ng-attr-aria-label="{{ $ctrl.menuMin ? 'Expandir menu' : 'Minimizar menu' }}" ng-attr-title="{{ $ctrl.menuMin ? 'Expandir menu' : 'Minimizar menu' }}" aria-expanded="{{ !$ctrl.menuMin }}"><span aria-hidden="true"></span></button>
+<div class="header-actions">
+    <div class="user-menu-wrap">
+      <button type="button" class="user-badge" ng-click="$ctrl.alternarUsuario()" aria-haspopup="true" aria-expanded="{{ $ctrl.menuAberto }}" aria-controls="menu-usuario" ng-attr-title="{{ $ctrl.nome }}">
+        <span class="user-avatar" aria-hidden="true">{{ ($ctrl.nome || 'U').charAt(0) }}</span>
+        <span class="user-copy"><b>{{ $ctrl.nome }}</b><small>{{ $ctrl.papel === 'dono' ? 'Proprietária' : ($ctrl.cargo || 'Funcionário') }}</small></span>
+        <span class="user-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="user-menu" id="menu-usuario" ng-if="$ctrl.menuAberto">
+        <div class="user-menu-id"><b>{{ $ctrl.nome }}</b><small>{{ $ctrl.papel === 'dono' ? 'Proprietária' : ($ctrl.cargo || 'Funcionário') }}</small></div>
+        <a href="#!/configuracoes" ng-click="$ctrl.fecharUsuario()">Configurações</a>
+      </div>
+    </div>
     <button type="button" class="s theme-toggle" ng-click="$ctrl.onTema()" ng-attr-aria-label="{{ $ctrl.tema === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro' }}" title="{{ $ctrl.tema === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro' }}">
       <span aria-hidden="true">{{ $ctrl.tema === 'dark' ? '☀' : '☾' }}</span><small>{{ $ctrl.tema === 'dark' ? 'Claro' : 'Escuro' }}</small>
     </button>
-    <div class="user-badge">
-      <span class="user-avatar">{{ ($ctrl.nome || 'U').charAt(0) }}</span>
-      <span class="user-copy"><b>{{ $ctrl.nome }}</b><small>{{ $ctrl.papel === 'dono' ? 'Proprietária' : ($ctrl.cargo || 'Funcionário') }}</small></span>
-    </div>
-    <button type="button" class="s sair" ng-click="$ctrl.onSair()"><span aria-hidden="true">↪</span> Sair</button>
+<button type="button" class="s sair" title="Sair" ng-click="$ctrl.onSair()"><span aria-hidden="true">↪</span> Sair</button>
   </div>
 </div>

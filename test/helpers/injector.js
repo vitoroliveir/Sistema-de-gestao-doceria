@@ -42,16 +42,16 @@ function montar(t, html, vars = {}) {
     $: s => raiz.querySelector(s), $$: s => Array.from(raiz.querySelectorAll(s)),
     texto: () => raiz.textContent.replace(/\s+/g, ' ').trim(),
     ctrl: (sel, nome) => ng(raiz.querySelector(sel)).controller(nome),
-    digita(sel, v) { const e = raiz.querySelector(sel); e.value = v; ng(e).triggerHandler('input'); dig(); },
+    digita(sel, v, i = 0) { const e = raiz.querySelectorAll(sel)[i]; e.value = v; ng(e).triggerHandler('input'); dig(); },
     escolhe(sel, rotulo) {
       const s = raiz.querySelector(sel), o = Array.from(s.options).find(x => x.text.trim() === rotulo || x.value === rotulo);
       if (!o) throw new Error('opção não encontrada: ' + rotulo + ' em ' + Array.from(s.options).map(x => x.text).join('|'));
       s.value = o.value; ng(s).triggerHandler('change'); dig();
     },
     marca(sel, v, i = 0) { const e = raiz.querySelectorAll(sel)[i]; e.checked = v; ng(e).triggerHandler('click'); ng(e).triggerHandler('change'); dig(); },
-    clica(sel) { ng(raiz.querySelector(sel)).triggerHandler('click'); dig(); },
+    clica(sel, i = 0) { ng(raiz.querySelectorAll(sel)[i]).triggerHandler('click'); dig(); },
     sai(sel) { ng(raiz.querySelector(sel)).triggerHandler('blur'); dig(); },
-    envia(sel) { ng(raiz.querySelector(sel)).triggerHandler('submit'); dig(); }
+    envia(sel, i = 0) { ng(raiz.querySelectorAll(sel)[i]).triggerHandler('submit'); dig(); }
   };
 }
 module.exports = { carrega, cria, settle, montar };

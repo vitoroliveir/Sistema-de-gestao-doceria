@@ -1,7 +1,7 @@
 <section class="welcome-banner">
   <div><span class="eyebrow">PAINEL DA SUA DOCERIA</span><h1>{{ $ctrl.saudacao }}<span ng-if="$ctrl.nome">, {{ $ctrl.nome }}</span>!</h1>
     <p>Acompanhe os pedidos, o estoque e as tarefas importantes do dia.</p></div>
-  <div class="welcome-date"><span>Hoje</span><b>{{ $ctrl.hoje | date:'EEEE' }}</b><small>{{ $ctrl.hoje | date:'d MMMM' }}</small></div>
+  <div class="welcome-date"><span>Hoje</span><b>{{ $ctrl.hoje | date:'EEEE' }}</b><small>{{ $ctrl.hoje | date:"d 'de' MMMM" }}</small></div>
 </section>
 
 <section class="dashboard-grid">

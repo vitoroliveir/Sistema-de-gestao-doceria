@@ -12,8 +12,8 @@ describe('regras de segurança do Firestore (verificações estáticas)', () => 
     });
   });
 
-  test('edição de funcionário não pode alterar UID, loja, papel, email ou nome', () => {
-    expect(rules).toMatch(/request\.resource\.data\.diff\(resource\.data\)\.affectedKeys\(\)\.hasOnly\(\['perms', 'cargo'\]\)/);
+  test('edição de funcionário só altera nome, função e permissões (nunca UID, loja, papel ou e-mail)', () => {
+    expect(rules).toMatch(/request\.resource\.data\.diff\(resource\.data\)\.affectedKeys\(\)\.hasOnly\(\['perms', 'cargo', 'nome'\]\)/);
     expect(rules).toMatch(/resource\.data\.papel == 'func'/);
     expect(rules).toMatch(/permsValidas\(request\.resource\.data\.perms\)/);
   });
@@ -26,7 +26,7 @@ describe('regras de segurança do Firestore (verificações estáticas)', () => 
     expect(rules).toMatch(/function statusDeEncomendaValido\(\)/);
     expect(rules).toMatch(/\['pedido', 'em_producao', 'pronta', 'entregue', 'cancelada'\]/);
     expect(rules).not.toContain('transicaoDeEncomendaValida');
-    expect(rules).toMatch(/request\.resource\.data\.itens\.size\(\) > 0/);
+    expect(rules).toMatch(/d\.itens is list && d\.itens\.size\(\) > 0/);
     expect(rules).toMatch(/let detalhes = \['cliente', 'tel', 'entrega', 'sinal', 'forma', 'observacoes', 'itens', 'total'\]/);
     expect(rules).toMatch(/alterados\.hasOnly\(detalhes\)/);
     expect(rules).not.toContain('estoqueDaEncomendaConsistente');

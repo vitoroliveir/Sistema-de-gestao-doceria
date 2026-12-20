@@ -1,0 +1,12 @@
+<tz-cartao titulo="Alterar senha">
+  <form name="$ctrl.f" class="config-form" ng-submit="$ctrl.f.$valid && !$ctrl.diferente() && $ctrl.enviar()" novalidate>
+    <p class="mut full">Por segurança, confirme a senha atual. A nova senha precisa ter pelo menos 8 caracteres, com letras e números.</p>
+    <label class="full">Senha atual<input name="atual" type="password" ng-model="$ctrl.s.atual" autocomplete="current-password" required></label>
+    <label>Nova senha<input name="nova" type="password" minlength="8" ng-model="$ctrl.s.nova" autocomplete="new-password" required></label>
+    <label>Confirmar nova senha<input name="confirmar" type="password" ng-model="$ctrl.s.confirmar" autocomplete="new-password" required></label>
+    <p class="erro full" ng-if="$ctrl.diferente()">As duas senhas novas precisam ser iguais.</p>
+    <div class="full config-acoes">
+      <button class="p" ng-disabled="$ctrl.f.$invalid || $ctrl.diferente()">Alterar senha</button>
+    </div>
+  </form>
+</tz-cartao>

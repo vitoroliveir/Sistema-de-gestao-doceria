@@ -17,15 +17,19 @@ describe('tz-login-page', () => {
     expect(c.erro).toBe('E-mail ou senha incorretos.'); expect(c.ocupado).toBe(false);
   });
   test('modo novo cria a loja e a dona', async () => {
-    const { t, c, Auth } = monta(); c.alternar(); c.enviar({ nome: 'Ana', loja: 'Taiste', email: 'ana@t.com', senha: '123456' }); await settle(t);
+    const { t, c, Auth } = monta(); t.fb.semear('cadastro/aberto', {}); c.alternar(); c.enviar({ nome: 'Ana', loja: 'Taiste', email: 'ana@t.com', senha: 'segredo123' }); await settle(t);
     expect(Auth.perfil.papel).toBe('dono'); expect(t.fb.dados['lojas/' + Auth.loja].nome).toBe('Taiste');
   });
   test('e-mail já usado informa o erro', async () => {
-    const { t, c } = monta(); t.fb.conta('ana@t.com', '123456', 'u2'); c.alternar();
-    c.enviar({ nome: 'A', loja: 'L', email: 'ana@t.com', senha: '123456' }); await settle(t); expect(c.erro).toBe('Este e-mail já está em uso.');
+    const { t, c } = monta(); t.fb.semear('cadastro/aberto', {}); t.fb.conta('ana@t.com', 'segredo123', 'u2'); c.alternar();
+    c.enviar({ nome: 'A', loja: 'L', email: 'ana@t.com', senha: 'segredo123' }); await settle(t); expect(c.erro).toBe('Este e-mail já está em uso.');
   });
   test('na tela, mostra o erro de conta sem loja vindo do Auth', () => {
     const { t, m, Auth } = monta(); Auth.erro = 'Sua conta não está vinculada a nenhuma loja.'; t.root.$digest();
     expect(m.texto()).toContain('não está vinculada');
+  });
+  test('o link de criar loja só aparece quando o cadastro está aberto', async () => {
+    const { t, c } = monta(); c.$onInit(); await settle(t); expect(c.cadastroAberto).toBe(false);
+    t.fb.semear('cadastro/aberto', {}); c.$onInit(); await settle(t); expect(c.cadastroAberto).toBe(true);
   });
 });

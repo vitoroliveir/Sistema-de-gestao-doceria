@@ -9,27 +9,38 @@
   <form class="edit-inline" ng-if="$ctrl.editando" ng-submit="$ctrl.salvarEdicao()">
     <label>Nome<input ng-model="$ctrl.edicao.nome" required></label>
     <label>Preço (R$)<input type="number" min="0" step="any" ng-model="$ctrl.edicao.preco" required></label>
-    <label>Unidades por receita<input type="number" min="0.0001" step="any" ng-model="$ctrl.edicao.rend" required></label>
+    <label>Unidades por receita<input type="number" min="1" step="any" ng-model="$ctrl.edicao.rend" required></label>
     <label class="full">Observação<textarea ng-model="$ctrl.edicao.observacao" rows="2" maxlength="500"></textarea></label>
     <button class="p">Salvar alterações</button><button type="button" class="s" ng-click="$ctrl.editando=false">Cancelar</button>
   </form>
   <p>Preço {{ $ctrl.vm.preco | currency:'R$ ':2 }} · rende {{ $ctrl.vm.rend | number:2 }} un
     <span ng-if="$ctrl.verCustos"> · receita inteira {{ $ctrl.vm.custoReceita | currency:'R$ ':2 }} · custo/un {{ $ctrl.vm.custo | currency:'R$ ':2 }} ·
       <b ng-class="{warn: $ctrl.vm.margem < 0}">margem {{ $ctrl.vm.margem | currency:'R$ ':2 }}</b></span></p>
-  <section class="order-notes" ng-if="$ctrl.vm.observacao"><b>Observação</b><p>{{ $ctrl.vm.observacao }}</p></section>
-  <p ng-if="$ctrl.vm.ficha.length">
-    <tz-etiqueta ng-if="$ctrl.vm.vegano">vegano</tz-etiqueta><tz-etiqueta tipo="alerta" ng-if="!$ctrl.vm.vegano">contém item não vegano</tz-etiqueta>
-    <tz-etiqueta tipo="alerta" ng-repeat="a in $ctrl.vm.alergenos">{{ a }}</tz-etiqueta>
-  </p>
-  <ul>
-    <li ng-repeat="f in $ctrl.vm.ficha track by f.insumoId">{{ f.nome }}:
-      <input type="number" step="any" min="0" class="sm" aria-label="Quantidade" ng-model="f.qtd" ng-blur="$ctrl.alterar(f)" ng-disabled="!$ctrl.podeEditar"> {{ f.un }}
-      <button type="button" class="s danger" ng-if="$ctrl.podeEditar" ng-click="$ctrl.remover(f)">Remover</button></li>
-  </ul>
-  <form name="$ctrl.f" ng-if="$ctrl.podeEditar" ng-submit="$ctrl.adicionar()">
-    <label ng-if="$ctrl.insumos.length">Ingrediente da receita<select name="insumo" ng-model="$ctrl.novo.insumoId" ng-options="o.id as o.rotulo for o in $ctrl.insumos"><option value="">Escolha um ingrediente</option></select></label>
-    <div class="select-empty" ng-if="!$ctrl.insumos.length"><b>Nenhum insumo cadastrado</b><span>Cadastre ingredientes no estoque antes de montar a receita.</span></div>
-    <label>Quantidade<input name="qtd" type="number" step="any" min="0" ng-model="$ctrl.novo.qtd"></label>
-    <button class="p" ng-disabled="!$ctrl.insumos.length">Adicionar</button>
-  </form>
+  <button type="button" class="s saiba-mais" ng-click="$ctrl.aberto = !$ctrl.aberto" ng-attr-aria-expanded="{{ $ctrl.aberto }}">{{ $ctrl.aberto ? 'Mostrar menos' : 'Saiba mais' }}</button>
+  <div class="produto-detalhes" ng-if="$ctrl.aberto">
+    <section class="order-notes" ng-if="$ctrl.vm.observacao"><b>Observação</b><p>{{ $ctrl.vm.observacao }}</p></section>
+    <p ng-if="$ctrl.vm.ficha.length">
+      <tz-etiqueta ng-if="$ctrl.vm.vegano">vegano</tz-etiqueta><tz-etiqueta tipo="alerta" ng-if="!$ctrl.vm.vegano">contém item não vegano</tz-etiqueta>
+      <tz-etiqueta tipo="alerta" ng-repeat="a in $ctrl.vm.alergenos">{{ a }}</tz-etiqueta>
+    </p>
+    <h3>Ingredientes da receita</h3>
+    <p class="mut" ng-if="!$ctrl.vm.ficha.length">Nenhum ingrediente na receita ainda.</p>
+    <div class="tb" ng-if="$ctrl.vm.ficha.length"><table>
+      <tr><th>Ingrediente</th><th>Quantidade na receita</th><th ng-if="$ctrl.verCustos">Custo do ingrediente</th><th ng-if="$ctrl.verCustos">Gasto na receita</th><th ng-if="$ctrl.verCustos">% do custo</th><th ng-if="$ctrl.podeEditar"></th></tr>
+      <tr ng-repeat="f in $ctrl.vm.ficha track by f.insumoId">
+        <td data-r="Ingrediente">{{ f.nome }}</td>
+        <td data-r="Quantidade"><input type="number" step="any" min="0" class="sm" aria-label="Quantidade" ng-model="f.qtd" ng-blur="$ctrl.alterar(f)" ng-disabled="!$ctrl.podeEditar"> {{ f.un }}</td>
+        <td data-r="Custo do ingrediente" ng-if="$ctrl.verCustos"><span ng-if="f.custoUn > 0">{{ f.custoUn | currency:'R$ ':4 }}/{{ f.un }}</span><span class="mut" ng-if="!(f.custoUn > 0)">sem estoque</span></td>
+        <td data-r="Gasto na receita" ng-if="$ctrl.verCustos"><b ng-if="f.custoUn > 0">{{ f.qtd * f.custoUn | currency:'R$ ':2 }}</b><span class="mut" ng-if="!(f.custoUn > 0)">—</span></td>
+        <td data-r="% do custo" ng-if="$ctrl.verCustos"><span ng-if="f.custoUn > 0 && $ctrl.vm.custoReceita > 0">{{ f.qtd * f.custoUn / $ctrl.vm.custoReceita | percent:0 }}</span></td>
+        <td data-r="Ação" ng-if="$ctrl.podeEditar"><button type="button" class="s danger" ng-click="$ctrl.remover(f)">Remover</button></td></tr>
+    </table></div>
+    <p class="produto-total" ng-if="$ctrl.verCustos && $ctrl.vm.ficha.length">Receita inteira: <b>{{ $ctrl.vm.custoReceita | currency:'R$ ':2 }}</b> · custo por unidade (÷ {{ $ctrl.vm.rend | number:2 }}): <b>{{ $ctrl.vm.custo | currency:'R$ ':2 }}</b></p>
+    <form name="$ctrl.f" ng-if="$ctrl.podeEditar" ng-submit="$ctrl.adicionar()">
+      <label ng-if="$ctrl.insumos.length">Ingrediente da receita<select name="insumo" ng-model="$ctrl.novo.insumoId" ng-options="o.id as o.rotulo for o in $ctrl.insumos"><option value="">Escolha um ingrediente</option></select></label>
+      <div class="select-empty" ng-if="!$ctrl.insumos.length"><b>Nenhum insumo cadastrado</b><span>Cadastre ingredientes no estoque antes de montar a receita.</span></div>
+      <label>Quantidade<input name="qtd" type="number" step="any" min="0" ng-model="$ctrl.novo.qtd"></label>
+      <button class="p" ng-disabled="!$ctrl.insumos.length">Adicionar</button>
+    </form>
+  </div>
 </tz-cartao>

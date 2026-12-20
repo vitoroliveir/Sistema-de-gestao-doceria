@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  // Janela de confirmação única do sistema. Quem chama usa `Confirmacao.perguntar({...}).then(ok => ...)`;
+  // o componente tz-confirmacao desenha a janela e chama confirmar()/cancelar(). Perguntar de novo cancela a pergunta anterior.
   angular.module('taiste.core').factory('Confirmacao', function ($q) {
     var resolver = null;
     var estado = { aberta: false, titulo: '', mensagem: '', acao: 'Confirmar', perigosa: false };

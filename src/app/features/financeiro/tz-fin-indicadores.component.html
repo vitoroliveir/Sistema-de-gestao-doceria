@@ -1,0 +1,35 @@
+<tz-cartao titulo="Indicadores do período" ng-if="$ctrl.ind">
+  <div class="fin-kpis fin-kpis-ind">
+    <div class="metric"><span>Pedidos entregues</span><b>{{ $ctrl.ind.pedidos }}</b></div>
+    <div class="metric"><span>Ticket médio</span><b>{{ $ctrl.ind.ticketMedio | currency:'R$ ':2 }}</b><small>valor médio por pedido</small></div>
+    <div class="metric" ng-if="$ctrl.verCustos"><span>Custo dos ingredientes vendidos</span><b>{{ $ctrl.ind.custoProdutos | currency:'R$ ':2 }}</b><small>estimado pela ficha técnica</small></div>
+    <div class="metric" ng-if="$ctrl.verCustos"><span>Margem bruta</span><b>{{ $ctrl.ind.margemBruta | percent:1 }}</b><small>do que sobra após os ingredientes</small></div>
+    <div class="metric" ng-if="$ctrl.verCustos && $ctrl.ind.taxaCartao > 0"><span>Taxas de cartão</span><b>{{ $ctrl.ind.taxaCartao | currency:'R$ ':2 }}</b><small>estimadas pela taxa configurada</small></div>
+    <div class="metric destaque" ng-if="$ctrl.verCustos" ng-class="{negativo:$ctrl.ind.lucro < 0}"><span>Lucro estimado</span><b>{{ $ctrl.ind.lucro | currency:'R$ ':2 }}</b><small>vendas − ingredientes − taxas − despesas (sem impostos)</small></div>
+  </div>
+  <p class="mut fin-nota" ng-if="$ctrl.verCustos">O custo usa o custo médio atual dos ingredientes. Produtos sem ficha técnica contam como custo zero, o que deixa o lucro maior que o real.</p>
+</tz-cartao>
+
+<div class="fin-duas" ng-if="($ctrl.ind && $ctrl.pagamentos.length) || $ctrl.categorias.length">
+  <tz-cartao titulo="Vendas por forma de pagamento" ng-if="$ctrl.ind && $ctrl.pagamentos.length">
+    <div class="fin-barra-linha" ng-repeat="p in $ctrl.pagamentos track by p.chave">
+      <div class="fin-barra-texto"><b>{{ p.nome }}</b><span>{{ p.valor | currency:'R$ ':2 }} · {{ p.pedidos }} pedido(s) · {{ p.pct | percent:0 }}</span></div>
+      <div class="barra"><i ng-style="{width: (p.pct * 100) + '%'}"></i></div>
+    </div>
+  </tz-cartao>
+
+  <tz-cartao titulo="Despesas por categoria" ng-if="$ctrl.categorias.length">
+    <div class="fin-barra-linha" ng-repeat="c in $ctrl.categorias track by c.nome">
+      <div class="fin-barra-texto"><b>{{ c.nome }}</b><span>{{ c.valor | currency:'R$ ':2 }} · {{ c.pct | percent:0 }}</span></div>
+      <div class="barra"><i ng-style="{width: (c.pct * 100) + '%'}"></i></div>
+    </div>
+  </tz-cartao>
+</div>
+
+  <tz-cartao titulo="Produtos que mais vendem" ng-if="$ctrl.ind && $ctrl.produtos.length">
+  <div class="tb"><table>
+    <tr><th>Produto</th><th>Qtd.</th><th>Vendas</th><th ng-if="$ctrl.verCustos">Lucro estimado</th></tr>
+    <tr ng-repeat="p in $ctrl.produtos track by p.nome"><td data-r="Produto">{{ p.nome }}</td><td data-r="Qtd.">{{ p.qtd | number:0 }}</td><td data-r="Vendas">{{ p.receita | currency:'R$ ':2 }}</td>
+      <td data-r="Lucro estimado" ng-if="$ctrl.verCustos" ng-class="{warn:p.lucro < 0}">{{ p.lucro | currency:'R$ ':2 }}</td></tr>
+  </table></div>
+</tz-cartao>

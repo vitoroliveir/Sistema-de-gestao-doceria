@@ -13,7 +13,7 @@
     <tr ng-repeat-start="e in $ctrl.entradasVisiveis track by e.id"><td>{{ e.data | dataBr }}</td><td>{{ e.criadoEm | horaLancamento }}</td><td>{{ e.insumoNome }}</td><td>{{ e.quantidade | number:2 }}</td><td>{{ e.valor | currency:'R$ ':2 }}</td><td>{{ e.fornecedor || '—' }}</td><td>{{ e.validade ? (e.validade | dataBr) : '—' }}</td><td>{{ e.observacao || '—' }}</td><td><div class="action-pair" ng-if="$ctrl.podeEditar && e.loteId"><button type="button" class="s" ng-click="$ctrl.prepararEdicaoEntrada(e)">Editar</button><button type="button" class="s danger" ng-click="$ctrl.excluirEntrada(e)">Excluir</button></div></td></tr>
     <tr ng-repeat-end ng-if="e.editando"><td colspan="9"><form class="edit-inline" ng-submit="$ctrl.salvarEntradaUI(e)">
       <label>Quantidade<input type="number" min="0.0001" step="any" ng-model="e.edicao.quantidade" required></label><label>Valor total (R$)<input type="number" min="0" step="any" ng-model="e.edicao.valor" required></label>
-      <label>Fornecedor<input ng-model="e.edicao.fornecedor"></label><label>Data (aaaa-mm-dd)<input ng-model="e.edicao.data"></label><label>Validade (aaaa-mm-dd)<input ng-model="e.edicao.validade"></label>
+      <label>Fornecedor<input ng-model="e.edicao.fornecedor"></label><label>Data<input br-date ng-model="e.edicao.data" placeholder="dd/mm/aaaa"></label><label>Validade<input br-date ng-model="e.edicao.validade" placeholder="dd/mm/aaaa"></label>
       <label class="full">Observação<textarea ng-model="e.edicao.observacao" maxlength="500"></textarea></label>
       <div class="full row"><button class="p">Salvar entrada</button><button type="button" class="s" ng-click="e.editando=false">Cancelar</button></div>
     </form></td></tr>
@@ -40,5 +40,5 @@
 </section>
 <tz-insumo-form ng-if="$ctrl.secao==='cadastro' && $ctrl.podeEditar" on-salvar="$ctrl.cadastrarInsumo(dados)"></tz-insumo-form>
 <p class="mut" ng-if="$ctrl.secao==='cadastro' && !$ctrl.podeEditar">Você não tem permissão para cadastrar itens.</p>
-<tz-insumo-tabela ng-if="$ctrl.secao==='atual'" itens="$ctrl.insumos" pode-editar="$ctrl.podeEditar" ver-custos="$ctrl.verCustos" on-minimo="$ctrl.salvarMinimo(item)" on-excluir="$ctrl.excluirInsumo(item)" on-editar="$ctrl.atualizarInsumo(item, dados)"></tz-insumo-tabela>
-<tz-lotes-tabela ng-if="$ctrl.secao==='validade'" lotes="$ctrl.lotesValidade" pode-editar="$ctrl.podeEditar" on-validade="$ctrl.salvarValidade(lote)" on-descartar="$ctrl.descartarLote(lote)"></tz-lotes-tabela>
+<tz-insumo-tabela ng-if="$ctrl.secao==='atual'" itens="$ctrl.insumos" pode-editar="$ctrl.podeEditar" ver-custos="$ctrl.verCustos" on-minimo="$ctrl.salvarMinimo(item)" on-excluir="$ctrl.excluirInsumo(item)" on-editar="$ctrl.atualizarInsumo(item, dados)" on-ajustar-lote="$ctrl.ajustarLote(lote, dados)"></tz-insumo-tabela>
+<tz-lotes-tabela ng-if="$ctrl.secao==='validade'" lotes="$ctrl.lotesValidade" pode-editar="$ctrl.podeEditar" on-descartar="$ctrl.descartarLote(lote)"></tz-lotes-tabela>

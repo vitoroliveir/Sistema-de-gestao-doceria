@@ -4,7 +4,9 @@
   angular.module('taiste.login').component('tzLoginPage', {
     controller: function (Auth, Util) {
       var $ctrl = this;
-      $ctrl.auth = Auth; $ctrl.modo = 'entrar'; $ctrl.erro = ''; $ctrl.ocupado = false;
+      $ctrl.auth = Auth; $ctrl.modo = 'entrar'; $ctrl.erro = ''; $ctrl.ocupado = false; $ctrl.cadastroAberto = false;
+      // O link "Criar minha loja" só aparece quando a dona liberou o cadastro (documento cadastro/aberto)
+      $ctrl.$onInit = function () { Auth.cadastroAberto().then(function (aberto) { $ctrl.cadastroAberto = aberto; }); };
       $ctrl.alternar = function () { $ctrl.modo = $ctrl.modo === 'novo' ? 'entrar' : 'novo'; };
       $ctrl.enviar = function (u) {
         $ctrl.erro = ''; $ctrl.ocupado = true;

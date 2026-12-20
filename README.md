@@ -10,7 +10,8 @@ O projeto foi desenvolvido com **AngularJS 1.8 e Firebase**, utilizando uma arqu
 
 ### 📦 Gestão de estoque
 - Cadastro e controle de insumos.
-- Gerenciamento de lotes e datas de validade.
+- Ajuste manual de cada lote em Estoque atual (quantidade em estoque, validade e valor pago).
+- Gerenciamento de lotes e validades, com contagem automática do prazo ("Falta 1 ano, 2 meses e 20 dias para vencer"). A validade não é editável na aba Validades.
 - Controle de consumo utilizando o método FEFO (First Expired, First Out).
 - Acompanhamento de movimentações e alertas de validade.
 
@@ -30,13 +31,26 @@ O projeto foi desenvolvido com **AngularJS 1.8 e Firebase**, utilizando uma arqu
 - Acompanhamento de vendas finalizadas.
 - Registro de compras e despesas.
 - Histórico de movimentações financeiras.
-- Resumos financeiros semanais e mensais.
+- Resumos financeiros semanais, mensais e anuais.
+- Indicadores do período: ticket médio, custo dos ingredientes vendidos, margem e lucro estimado, vendas por forma de pagamento, produtos que mais vendem e despesas por categoria.
+- Fiado a receber e saldo dos pedidos em aberto.
+- Estimativa de impostos para MEI (guia mensal e acompanhamento do teto de faturamento) e Simples Nacional (Anexos I e II), com os parâmetros de 2026 em um único arquivo (`src/app/core/impostos.service.js`).
+- Exportação dos lançamentos em CSV para o contador.
+- Financeiro dividido em seções (Resumo, Lançamentos, A receber, Impostos e Visão anual), com layout responsivo para celular.
+- Produtos com cartão compacto (preço, rendimento, receita inteira, custo por unidade e margem) e "Saiba mais" com observação, ingredientes e o gasto de cada ingrediente na receita; o cadastro de produto já aceita os ingredientes.
+- Equipe com cartões por pessoa, edição de nome, função e permissões, e guia dos acessos.
+- Todas as datas aparecem e são digitadas em formato brasileiro (dd/mm/aaaa).
 
 ### 👥 Gestão de equipe
 - Cadastro e gerenciamento de funcionários.
 - Controle de acesso por usuário.
 - Permissões individuais por funcionalidade.
 - Separação de dados e acessos por loja.
+
+### ⚙️ Configurações da conta
+- Página **Configurações** (clique no avatar/nome do usuário no cabeçalho, para a dona e para todos os funcionários) para o usuário logado alterar o próprio **nome e função**.
+- Troca de **senha** pela própria pessoa, confirmando a senha atual e seguindo a política de senhas (8+ caracteres, com letras e números).
+- O e-mail de login aparece só para leitura; papel, loja e permissões continuam sob controle da dona (o banco recusa qualquer outro campo).
 
 ## 🛠️ Tecnologias utilizadas
 
@@ -137,23 +151,39 @@ npm run test:coverage
 
 # Atualizar a lista de scripts
 npm run index
+
+# Conferir a pasta dist/ gerada
+npm run verify
+
+# Testes com o AngularJS em modo CSP (como na publicação)
+npm run test:csp
 ```
 
-Atualmente, o projeto conta com **250 testes automatizados**, incluindo testes unitários e verificações arquiteturais.
+Atualmente, o projeto conta com **872 testes automatizados**, incluindo testes unitários, verificações arquiteturais (inclusive o alinhamento e a responsividade dos botões, em `test/unit/architecture/botoes-layout.spec.js`) e um teste por regra de negócio (`test/unit/regras-de-negocio.spec.js`, que acompanha [docs/regras-de-negocio.md](docs/regras-de-negocio.md)).
+
+## 🔒 Segurança
+
+Resumo, passo a passo da primeira instalação (como abrir e fechar o cadastro de lojas), o que configurar nos consoles do Google/Firebase e os riscos conhecidos estão em [docs/seguranca.md](docs/seguranca.md). Antes de divulgar o endereço do sistema, leia a seção "O que só você consegue configurar".
 
 ## ☁️ Deploy na Vercel
 
-O projeto possui configuração de publicação na Vercel através do arquivo `vercel.json`.
+O projeto é um site estático: a Vercel só executa `npm run build`, que gera a pasta `dist/` e a verifica (`tools/verificar-build.js`). O build falha com uma mensagem clara se algum arquivo, template ou script estiver faltando ou com maiúsculas/minúsculas diferentes (o Windows aceita, a Vercel não).
 
-Configurações:
+Configurações (já estão no `vercel.json`):
 
 - Framework Preset: Other
 - Build Command: `npm run build`
 - Output Directory: `dist`
 
-Após a publicação, adicione o domínio da Vercel aos domínios autorizados do Firebase Authentication e confirme que as regras do Firestore foram publicadas.
+Passo a passo:
 
-Para gerar o build localmente:
+1. Suba o projeto para o GitHub (a pasta `node_modules`, `dist` e `coverage` são ignoradas pelo `.gitignore`).
+2. Na Vercel, **Add New → Project**, importe o repositório e clique em **Deploy** sem mudar nada.
+3. No Firebase Console, em **Authentication → Settings → Authorized domains**, adicione o domínio gerado (`seu-projeto.vercel.app`).
+4. Publique as regras do Firestore (`firestore.rules`) em **Firestore → Rules → Publish** (ou `firebase deploy --only firestore:rules`). **Sem isso a entrega de pedidos e outras gravações podem ser recusadas.** Em instalação nova, o cadastro de lojas nasce fechado: veja `docs/seguranca.md` para abrir uma vez, criar a loja e fechar de novo.
+5. Teste entrando com a conta da dona e entregando um pedido de teste.
+
+Para gerar e conferir o build localmente:
 
 ```bash
 npm run build
@@ -173,4 +203,10 @@ src/
     ├── layout/
     ├── features/
     │   ├── login/
-    │   ├──
+    │   ├── inicio/
+    │   ├── estoque/
+    │   ├── produtos/
+    │   ├── encomendas/
+    │   ├── financeiro/
+    │   ├── equipe/
+    │   └── configuracoes/

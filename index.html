@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" ng-csp>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('taiste-tema')==='dark'?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
+  <script src="src/config/tema-inicial.js"></script>
   <title>Taiste – Gestão</title>
-  <link rel="icon" type="image/svg+xml" href="src/favicon.svg">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Jost:wght@400;500;600&display=swap">
+  <meta name="theme-color" content="#0e7490">
+  <link rel="icon" type="image/svg+xml" href="src/favicon.svg?v=3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
   <link rel="stylesheet" href="src/styles/base.css">
   <link rel="stylesheet" href="src/styles/components.css">
-  <link rel="stylesheet" href="src/styles/themes.css">
 </head>
 <body>
   <tz-app></tz-app>
 
-  <!-- AngularJS local: estes arquivos também são publicados pelo Firebase Hosting. -->
+  <!-- Bibliotecas locais (nenhum script de terceiros é carregado daqui): versões e hashes em src/vendor/SHA256SUMS -->
   <script src="src/vendor/angular.min.js"></script>
   <script src="src/vendor/angular-route.min.js"></script>
   <script src="src/vendor/angular-locale_pt-br.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="src/vendor/firebase/firebase-app-compat.js"></script>
+  <script src="src/vendor/firebase/firebase-auth-compat.js"></script>
+  <script src="src/vendor/firebase/firebase-firestore-compat.js"></script>
 
   <script src="src/config/firebase-config.js"></script>
   <!-- scripts:inicio (gerado por "npm run index") -->
@@ -28,6 +28,7 @@
   <script src="src/app/core/aviso.service.js"></script>
   <script src="src/app/core/confirmacao.service.js"></script>
   <script src="src/app/core/firebase.factory.js"></script>
+  <script src="src/app/core/impostos.service.js"></script>
   <script src="src/app/core/util.service.js"></script>
   <script src="src/app/auth/auth.module.js"></script>
   <script src="src/app/auth/auth.service.js"></script>
@@ -42,6 +43,8 @@
   <script src="src/app/ui/br-date.directive.js"></script>
   <script src="src/app/ui/br-time.directive.js"></script>
   <script src="src/app/ui/datas.filter.js"></script>
+  <script src="src/app/ui/minimo.filter.js"></script>
+  <script src="src/app/ui/percent.filter.js"></script>
   <script src="src/app/ui/tz-aviso.component.js"></script>
   <script src="src/app/ui/tz-cartao.component.js"></script>
   <script src="src/app/ui/tz-confirmacao.component.js"></script>
@@ -49,6 +52,10 @@
   <script src="src/app/layout/layout.module.js"></script>
   <script src="src/app/layout/tz-cabecalho.component.js"></script>
   <script src="src/app/layout/tz-menu.component.js"></script>
+  <script src="src/app/features/configuracoes/configuracoes.module.js"></script>
+  <script src="src/app/features/configuracoes/configuracoes-page.component.js"></script>
+  <script src="src/app/features/configuracoes/tz-perfil-form.component.js"></script>
+  <script src="src/app/features/configuracoes/tz-senha-form.component.js"></script>
   <script src="src/app/features/encomendas/encomendas.module.js"></script>
   <script src="src/app/features/encomendas/encomendas-page.component.js"></script>
   <script src="src/app/features/encomendas/encomendas.vm.service.js"></script>
@@ -69,7 +76,11 @@
   <script src="src/app/features/estoque/tz-lotes-tabela.component.js"></script>
   <script src="src/app/features/estoque/tz-saida-form.component.js"></script>
   <script src="src/app/features/financeiro/financeiro.module.js"></script>
+  <script src="src/app/features/financeiro/analise.service.js"></script>
   <script src="src/app/features/financeiro/financeiro-page.component.js"></script>
+  <script src="src/app/features/financeiro/tz-fin-impostos.component.js"></script>
+  <script src="src/app/features/financeiro/tz-fin-indicadores.component.js"></script>
+  <script src="src/app/features/financeiro/tz-fin-receber.component.js"></script>
   <script src="src/app/features/inicio/inicio.module.js"></script>
   <script src="src/app/features/inicio/inicio-page.component.js"></script>
   <script src="src/app/features/inicio/tz-alertas-estoque.component.js"></script>

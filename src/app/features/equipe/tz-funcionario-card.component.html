@@ -1,8 +1,38 @@
-<div class="card inner">
-  <div class="row">
-    <div><b>{{ $ctrl.edicao.nome }}</b> <span class="mut">{{ $ctrl.edicao.cargo }} · {{ $ctrl.edicao.email }}</span></div>
-    <button type="button" class="s danger" ng-click="$ctrl.onRemover()">Remover</button>
+<article class="equipe-card" ng-class="{editando: $ctrl.editando}">
+  <div class="equipe-topo">
+    <span class="equipe-avatar" aria-hidden="true">{{ ($ctrl.funcionario.nome || '?').charAt(0) }}</span>
+    <div class="equipe-id">
+      <b>{{ $ctrl.funcionario.nome }}</b>
+      <span>{{ $ctrl.funcionario.cargo || 'Sem função definida' }}</span>
+      <small>{{ $ctrl.funcionario.email }}</small>
+    </div>
+    <div class="equipe-acoes" ng-if="!$ctrl.editando">
+      <button type="button" class="s" ng-click="$ctrl.editar()" aria-label="Editar {{ $ctrl.funcionario.nome }}">✎ Editar</button>
+      <button type="button" class="s danger" ng-click="$ctrl.onRemover()" aria-label="Remover {{ $ctrl.funcionario.nome }}">Remover</button>
+    </div>
   </div>
-  <label class="chk" ng-repeat="p in $ctrl.perms"><input type="checkbox" ng-model="$ctrl.edicao.perms[p[0]]"> {{ p[1] }}</label>
-  <button type="button" class="p" ng-click="$ctrl.salvar()">Salvar permissões</button>
-</div>
+
+  <div class="equipe-acessos" ng-if="!$ctrl.editando">
+    <span class="mut equipe-acessos-titulo">Acessos</span>
+    <span class="chip" ng-repeat="r in $ctrl.acessos track by r">{{ r }}</span>
+    <span class="mut" ng-if="!$ctrl.acessos.length">Nenhuma área liberada.</span>
+  </div>
+
+  <form class="equipe-edicao" ng-if="$ctrl.editando" ng-submit="$ctrl.salvar()" novalidate>
+    <div class="equipe-campos">
+      <label>Nome<input ng-model="$ctrl.edicao.nome" maxlength="120" required></label>
+      <label>Função<input ng-model="$ctrl.edicao.cargo" maxlength="60" placeholder="ex.: confeiteira"></label>
+    </div>
+    <fieldset class="equipe-perms">
+      <legend>O que esta pessoa pode acessar</legend>
+      <label class="perm-op" ng-repeat="p in $ctrl.perms track by p[0]">
+        <input type="checkbox" ng-model="$ctrl.edicao.perms[p[0]]"><span><b>{{ p[1] }}</b><small>{{ p[2] }}</small></span>
+      </label>
+    </fieldset>
+    <p class="mut">O e-mail e a senha não podem ser alterados por aqui.</p>
+    <div class="equipe-form-acoes">
+      <button class="p" type="submit">Salvar alterações</button>
+      <button class="s" type="button" ng-click="$ctrl.cancelar()">Cancelar</button>
+    </div>
+  </form>
+</article>

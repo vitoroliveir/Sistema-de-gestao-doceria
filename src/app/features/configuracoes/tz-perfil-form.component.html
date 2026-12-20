@@ -1,0 +1,17 @@
+<tz-cartao titulo="Meus dados">
+  <div class="config-resumo">
+    <span class="user-avatar config-avatar" aria-hidden="true">{{ ($ctrl.perfil.nome || '?').charAt(0) }}</span>
+    <div class="config-resumo-texto"><b>{{ $ctrl.perfil.nome }}</b><span class="mut">{{ $ctrl.dona() ? 'Proprietária' : ($ctrl.perfil.cargo || 'Funcionário') }}</span></div>
+  </div>
+  <form name="$ctrl.f" class="config-form" ng-submit="$ctrl.f.$valid && $ctrl.enviar()" novalidate>
+    <label>Nome<input name="nome" ng-model="$ctrl.d.nome" maxlength="120" autocomplete="name" required></label>
+    <label>Função<input name="cargo" ng-model="$ctrl.d.cargo" maxlength="60" placeholder="ex.: confeiteira" autocomplete="organization-title"></label>
+    <label>E-mail de acesso<input name="email" type="email" ng-model="$ctrl.email" readonly aria-describedby="config-email-dica"></label>
+    <p class="mut full" id="config-email-dica">O e-mail é o seu login e não pode ser alterado por aqui. {{ $ctrl.dona() ? 'Como proprietária, você sempre tem acesso a tudo.' : 'As suas permissões são definidas pela proprietária.' }}</p>
+    <p class="erro full" ng-if="$ctrl.f.nome.$invalid && $ctrl.f.$dirty">Informe o seu nome.</p>
+    <div class="full config-acoes">
+      <button class="p" ng-disabled="$ctrl.f.$invalid || $ctrl.f.$pristine">Salvar alterações</button>
+      <button class="s" type="button" ng-disabled="$ctrl.f.$pristine" ng-click="$ctrl.descartar()">Descartar</button>
+    </div>
+  </form>
+</tz-cartao>

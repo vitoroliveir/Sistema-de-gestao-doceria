@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  // <input br-time ng-model="x">: máscara de hora hh:mm (24 h). O modelo guarda o texto "hh:mm"; hora inválida marca o campo como inválido.
   angular.module('taiste.ui').directive('brTime', function () {
     var FORMATO = /^([01]\d|2[0-3]):[0-5]\d$/;
     function mascara(valor) {

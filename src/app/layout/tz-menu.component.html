@@ -1,3 +1,4 @@
 <nav>
-  <a ng-repeat="i in $ctrl.itens track by i.rota" ng-href="#!{{ i.rota }}" ng-class="{on: $ctrl.atual === i.rota}">{{ i.rotulo }}</a>
+  <div class="drawer-head"><b>Menu</b><button type="button" class="drawer-close" ng-click="$ctrl.onFechar()" aria-label="Fechar menu"><span aria-hidden="true"></span></button></div>
+  <a ng-repeat="i in $ctrl.itens track by i.rota" ng-href="#!{{ i.rota }}" ng-attr-title="{{ i.rotulo }}" ng-class="{on: $ctrl.ativo === i.rota}" ng-attr-aria-current="{{ $ctrl.ativo === i.rota ? 'page' : undefined }}">{{ i.rotulo }}</a>
 </nav>

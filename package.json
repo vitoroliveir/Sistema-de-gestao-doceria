@@ -6,10 +6,12 @@
   "scripts": {
     "start": "http-server . -p 5173 -c-1",
     "index": "node tools/atualizar-index.js",
-    "build": "npm run index && node tools/build-vercel.js",
+    "build": "npm run index && node tools/build-vercel.js && npm run verify",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "verify": "node tools/verificar-build.js",
+    "test:csp": "node tools/test-csp.js"
   },
   "devDependencies": {
     "angular": "1.8.3",

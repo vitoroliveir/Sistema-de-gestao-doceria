@@ -18,9 +18,12 @@ describe('App (rotas, navegação e componente raiz)', () => {
       '/produtos': ['<tz-produtos-page></tz-produtos-page>', 'produtos'],
       '/encomendas': ['<tz-encomendas-page></tz-encomendas-page>', 'encomendas'],
       '/encomendas/quadro': ['<tz-encomendas-page quadro="true"></tz-encomendas-page>', 'encomendas'],
-      '/financeiro': ['<tz-financeiro-page></tz-financeiro-page>'], '/equipe': ['<tz-equipe-page></tz-equipe-page>', 'dono'] };
+      '/financeiro': ['<tz-financeiro-page secao="resumo"></tz-financeiro-page>'], '/financeiro/lancamentos': ['<tz-financeiro-page secao="lancamentos"></tz-financeiro-page>'],
+      '/financeiro/receber': ['<tz-financeiro-page secao="receber"></tz-financeiro-page>'], '/financeiro/impostos': ['<tz-financeiro-page secao="impostos"></tz-financeiro-page>'],
+      '/financeiro/anual': ['<tz-financeiro-page secao="anual"></tz-financeiro-page>'], '/equipe': ['<tz-equipe-page></tz-equipe-page>', 'dono'], '/configuracoes': ['<tz-configuracoes-page></tz-configuracoes-page>'] };
     Object.keys(esperado).forEach(k => { expect(r[k].template).toBe(esperado[k][0]); if (esperado[k][1]) expect(r[k].perm).toBe(esperado[k][1]); });
-    expect(r['/financeiro'].permAny).toEqual(['financeiro', 'custos']);
+    expect(r['/configuracoes'].perm).toBeUndefined(); expect(r['/configuracoes'].permAny).toBeUndefined();   // qualquer pessoa logada edita a própria conta
+    ['/financeiro', '/financeiro/lancamentos', '/financeiro/receber', '/financeiro/impostos', '/financeiro/anual'].forEach(k => expect(r[k].permAny).toEqual(['financeiro', 'custos']));
   });
   test('sem sessão, vai para o login', async () => { const t = novo(); await settle(t); expect(t.get('Auth').ready).toBe(true); expect(t.get('$location').path()).toBe('/login'); });
   test('login da dona leva ao início e carrega os dados da loja', async () => {
@@ -34,5 +37,6 @@ describe('App (rotas, navegação e componente raiz)', () => {
   test('funcionário é barrado em rota sem permissão e entra na permitida', async () => {
     const t = novo(); await logar(t, { papel: 'func', perms: { estoque: true } }); const loc = t.get('$location');
     loc.path('/equipe'); await settle(t); expect(loc.path()).toBe('/'); loc.path('/estoque'); await settle(t); expect(loc.path()).toBe('/estoque');
+    loc.path('/configuracoes'); await settle(t); expect(loc.path()).toBe('/configuracoes');   // sem nenhuma permissão extra
   });
 });

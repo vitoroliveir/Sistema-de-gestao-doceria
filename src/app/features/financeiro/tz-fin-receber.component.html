@@ -1,0 +1,17 @@
+<p class="fin-vazio" ng-if="$ctrl.dados && !$ctrl.dados.fiado.length && !$ctrl.dados.abertos.length">Nada a receber por enquanto. Quando houver fiado entregue ou pedido com saldo em aberto, ele aparece aqui.</p>
+<tz-cartao titulo="A receber" ng-if="$ctrl.dados && ($ctrl.dados.fiado.length || $ctrl.dados.abertos.length)">
+  <div class="fin-kpis">
+    <div class="metric"><span>Fiado a receber</span><b>{{ $ctrl.dados.totalFiado | currency:'R$ ':2 }}</b><small>{{ $ctrl.dados.fiado.length }} pedido(s) entregue(s)</small></div>
+    <div class="metric"><span>Falta receber dos pedidos em aberto</span><b>{{ $ctrl.dados.totalAbertos | currency:'R$ ':2 }}</b><small>valor do pedido menos o sinal</small></div>
+  </div>
+  <div class="tb" ng-if="$ctrl.dados.fiado.length">
+    <table>
+      <tr><th>Cliente</th><th>Entregue em</th><th>Há</th><th>Valor</th><th></th></tr>
+      <tr ng-repeat="f in $ctrl.dados.fiado track by f.id">
+        <td data-r="Cliente">{{ f.cliente }}</td><td data-r="Entregue em">{{ f.data | dataBr }}</td><td data-r="Há" ng-class="{warn:f.dias > 30}">{{ f.dias }} dia(s)</td><td data-r="Valor"><b>{{ f.valor | currency:'R$ ':2 }}</b></td>
+        <td><button type="button" class="s" ng-if="$ctrl.podeReceber" ng-click="$ctrl.onReceber({ item: f })">Marcar como recebido</button></td>
+      </tr>
+    </table>
+  </div>
+  <p class="mut" ng-if="$ctrl.dados.fiado.length">Fiado já entra nas vendas na entrega; aqui você acompanha só o dinheiro que ainda não chegou.</p>
+</tz-cartao>

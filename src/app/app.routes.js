@@ -15,8 +15,13 @@
       .when('/produtos', { template: pagina('tz-produtos-page'), perm: 'produtos' })
       .when('/encomendas/quadro', { template: '<tz-encomendas-page quadro="true"></tz-encomendas-page>', perm: 'encomendas' })
       .when('/encomendas', { template: pagina('tz-encomendas-page'), perm: 'encomendas' })
-      .when('/financeiro', { template: pagina('tz-financeiro-page'), permAny: ['financeiro', 'custos'] })
+      .when('/financeiro', { template: '<tz-financeiro-page secao="resumo"></tz-financeiro-page>', permAny: ['financeiro', 'custos'] })
+      .when('/financeiro/lancamentos', { template: '<tz-financeiro-page secao="lancamentos"></tz-financeiro-page>', permAny: ['financeiro', 'custos'] })
+      .when('/financeiro/receber', { template: '<tz-financeiro-page secao="receber"></tz-financeiro-page>', permAny: ['financeiro', 'custos'] })
+      .when('/financeiro/impostos', { template: '<tz-financeiro-page secao="impostos"></tz-financeiro-page>', permAny: ['financeiro', 'custos'] })
+      .when('/financeiro/anual', { template: '<tz-financeiro-page secao="anual"></tz-financeiro-page>', permAny: ['financeiro', 'custos'] })
       .when('/equipe', { template: pagina('tz-equipe-page'), perm: 'dono' })
+      .when('/configuracoes', { template: pagina('tz-configuracoes-page') })
       .otherwise('/');
   });
 })();

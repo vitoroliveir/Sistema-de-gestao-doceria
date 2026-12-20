@@ -4,6 +4,18 @@
     <label>Preço de venda (R$)<input name="preco" type="number" step="any" min="0" ng-model="$ctrl.p.preco" required></label>
     <label>Unidades por receita<input name="rend" type="number" step="any" min="1" ng-model="$ctrl.p.rend"></label>
     <label class="full">Observação (opcional)<textarea name="observacao" ng-model="$ctrl.p.observacao" rows="3" maxlength="500" placeholder="Detalhes ou instruções sobre este produto"></textarea></label>
+    <fieldset class="ficha-form full">
+      <legend>Ingredientes da receita <span class="mut">(opcional: também dá para adicionar depois)</span></legend>
+      <p class="mut" ng-if="!$ctrl.insumos.length">Cadastre ingredientes no estoque para montar a receita.</p>
+      <div class="ficha-linha" ng-repeat="l in $ctrl.p.ficha track by $index">
+        <label>Ingrediente<select ng-model="l.insumoId" ng-options="o.id as o.rotulo for o in $ctrl.insumos"><option value="">Escolha um ingrediente</option></select></label>
+        <label>Quantidade<input type="number" step="any" min="0" ng-model="l.qtd" placeholder="0"></label>
+        <span class="ficha-custo" ng-if="$ctrl.verCustos">{{ $ctrl.custoDe(l) | currency:'R$ ':2 }}</span>
+        <button type="button" class="s danger" ng-click="$ctrl.remover($index)" aria-label="Remover ingrediente">Remover</button>
+      </div>
+      <button type="button" class="s" ng-click="$ctrl.adicionar()" ng-disabled="!$ctrl.insumos.length">+ Adicionar ingrediente</button>
+      <p class="mut" ng-if="$ctrl.verCustos && $ctrl.p.ficha.length">Custo estimado da receita inteira: <b>{{ $ctrl.total() | currency:'R$ ':2 }}</b></p>
+    </fieldset>
     <button class="p" ng-disabled="$ctrl.f.$invalid">Salvar produto</button>
   </form>
 </tz-cartao>

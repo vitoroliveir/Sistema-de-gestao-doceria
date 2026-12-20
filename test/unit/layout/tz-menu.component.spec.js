@@ -18,4 +18,14 @@ describe('tz-menu', () => {
     const m = montar(cria(['taiste.layout']), html, { itens: [itens[0]], atual: '/' });
     expect(m.$$('a')).toHaveLength(1); m.scope.itens = itens; m.scope.$digest(); expect(m.$$('a')).toHaveLength(2);
   });
+  describe('item ativo em subseções', () => {
+    const lista = [{ rota: '/', rotulo: 'Início' }, { rota: '/estoque/atual', base: '/estoque', rotulo: 'Estoque' }, { rota: '/encomendas', rotulo: 'Encomendas' },
+      { rota: '/encomendas/quadro', rotulo: 'Produção' }, { rota: '/financeiro', rotulo: 'Financeiro' }];
+    const ativo = atual => montar(cria(['taiste.layout']), html, { itens: lista, atual }).$$('a.on').map(a => a.textContent);
+    test.each([['/', ['Início']], ['/estoque/entrada', ['Estoque']], ['/estoque/validade', ['Estoque']], ['/financeiro/impostos', ['Financeiro']], ['/financeiro/anual', ['Financeiro']],
+      ['/encomendas', ['Encomendas']], ['/encomendas/quadro', ['Produção']], ['/financeiroX', []]])('em %s fica ativo %j', (caminho, esperado) => expect(ativo(caminho)).toEqual(esperado));
+    test('o item ativo avisa os leitores de tela (aria-current)', () => {
+      const m = montar(cria(['taiste.layout']), html, { itens: lista, atual: '/financeiro/anual' }); expect(m.$('a.on').getAttribute('aria-current')).toBe('page');
+    });
+  });
 });

@@ -4,6 +4,6 @@
   angular.module('taiste', [
     'ngRoute',
     'taiste.core', 'taiste.auth', 'taiste.data', 'taiste.ui', 'taiste.layout',
-    'taiste.login', 'taiste.inicio', 'taiste.estoque', 'taiste.produtos', 'taiste.encomendas', 'taiste.equipe', 'taiste.financeiro'
+    'taiste.login', 'taiste.inicio', 'taiste.estoque', 'taiste.produtos', 'taiste.encomendas', 'taiste.equipe', 'taiste.financeiro', 'taiste.configuracoes'
   ]);
 })();

@@ -7,7 +7,7 @@ describe('tz-estoque-page', () => {
     const Auth = t.get('Auth'); Auth.loja = 'L1'; Auth.perfil = perfil;
     const confirmacao = t.get('Confirmacao'); jest.spyOn(confirmacao, 'perguntar').mockResolvedValue(true);
     const s = (c, id, o) => t.fb.semear(`lojas/L1/${c}/${id}`, o);
-    s('insumos', 'f', { nome: 'Farinha', un: 'g', min: 500, tipo: 'Ingrediente' }); s('lotes', 'l1', { insumoId: 'f', qtdAtual: 1000, validade: '2026-12-10' }); s('custos', 'l1', { loteId: 'l1', custo: 0.01 });
+    s('insumos', 'f', { nome: 'Farinha', un: 'g', min: 500, tipo: 'Ingrediente' }); s('lotes', 'l1', { insumoId: 'f', qtd: 1000, qtdAtual: 1000, validade: '2026-12-10' }); s('custos', 'l1', { loteId: 'l1', custo: 0.01 });
     s('produtos', 'p1', { nome: 'Brownie', preco: 5, rend: 6, ficha: [{ insumoId: 'f', qtd: 300 }] });
     t.get('Data').start();
     const m = montar(t, `<tz-estoque-page secao="${secao}"></tz-estoque-page>`);
@@ -63,10 +63,10 @@ describe('tz-estoque-page', () => {
     const r = []; c.registrarCompra({ insumoId: 'f', qtd: 1, total: 1 }).then(x => r.push(x)); await settle(t);
     expect(r).toEqual([false]); expect(Aviso.msg).toBe('Você não tem permissão para isso.');
   });
-  test('salvarMinimo, salvarValidade (ignora inválida), excluir e descartar (com confirmação)', async () => {
+  test('salvarMinimo, excluir e descartar (com confirmação)', async () => {
     const { t, c, confirmacao } = monta();
-    c.salvarMinimo({ id: 'f', min: '700' }); c.salvarValidade({ id: 'l1', validade: '2026-12-31' }); c.salvarValidade({ id: 'l1', validade: undefined }); await settle(t);
-    expect(t.fb.dados['lojas/L1/insumos/f'].min).toBe(700); expect(t.fb.dados['lojas/L1/lotes/l1'].validade).toBe('2026-12-31');
+    c.salvarMinimo({ id: 'f', min: '700' }); await settle(t);
+    expect(t.fb.dados['lojas/L1/insumos/f'].min).toBe(700);
     confirmacao.perguntar.mockResolvedValueOnce(false); c.excluirInsumo({ id: 'f', nome: 'Farinha' }); await settle(t); expect(t.fb.dados['lojas/L1/insumos/f']).toBeDefined();
     c.descartarLote({ id: 'l1' }); await settle(t); expect(t.fb.dados['lojas/L1/lotes/l1'].qtdAtual).toBe(0);
     c.excluirInsumo({ id: 'f', nome: 'Farinha' }); await settle(t); expect(t.fb.dados['lojas/L1/insumos/f']).toBeUndefined();
@@ -86,4 +86,17 @@ describe('tz-estoque-page', () => {
     expect(r).toBe(false); expect(t.fb.dados['lojas/L1/insumos/f'].un).toBe('g'); expect(Aviso.msg).toContain('Não altere a unidade');
   });
   afterEach(() => jest.restoreAllMocks());
+
+  test('ajustarLote corrige o lote, avisa e devolve true; erro mostra a mensagem e devolve false', async () => {
+    const { t, c, Aviso } = monta();
+    expect(await c.ajustarLote({ id: 'l1' }, { qtdAtual: 400, validade: '2027-03-03', valor: '' })).toBe(true); await settle(t);
+    expect(t.fb.dados['lojas/L1/lotes/l1']).toMatchObject({ qtdAtual: 400, validade: '2027-03-03' }); expect(Aviso.msg).toBe('Lote atualizado.');
+    expect(await c.ajustarLote({ id: 'l1' }, { qtdAtual: 999999, validade: '' })).toBe(false); expect(Aviso.msg).toContain('não pode passar do que foi comprado');
+  });
+  test('na tela Estoque atual o painel Ajustar estoque corrige a validade e a quantidade de ponta a ponta', async () => {
+    const { t, m } = monta(); t.fb.semear('lojas/L1/lotes/l1', { insumoId: 'f', qtd: 1000, qtdAtual: 1000, validade: '2026-12-10', data: '2026-12-01' }); t.root.$digest(); t.root.$digest();
+    [...m.$$('button')].find(b => b.textContent.trim() === 'Ajustar estoque').click(); t.root.$digest();
+    m.digita('.lotes-ajuste form input', '250', 0); m.digita('.lotes-ajuste form input', '20/03/2027', 1); m.envia('.lotes-ajuste form', 0); await settle(t);
+    expect(t.fb.dados['lojas/L1/lotes/l1']).toMatchObject({ qtdAtual: 250, validade: '2027-03-20' });
+  });
 });

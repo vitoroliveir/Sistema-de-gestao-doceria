@@ -70,3 +70,69 @@ describe('Est (estoque)', () => {
     expect(erro.message).toContain('parte deste lote já foi consumida'); expect(dados['lojas/L1/lotes/' + mov.loteId]).toBeDefined();
   });
 });
+
+describe('Est.ajustarLote (correção manual de quantidade, validade e valor pago)', () => {
+  function lote() {
+    const t = cria(['taiste.data']); const Auth = t.get('Auth'); Auth.loja = 'L1'; Auth.perfil = { papel: 'dono' };
+    const s = (c, id, o) => t.fb.semear(`lojas/L1/${c}/${id}`, o);
+    s('insumos', 'f', { nome: 'Farinha', un: 'g' });
+    s('lotes', 'l1', { insumoId: 'f', qtd: 1000, qtdAtual: 600, validade: '2027-01-10', fornecedor: 'Mercado', data: '2026-12-01' }); s('custos', 'l1', { loteId: 'l1', custo: 0.01 });
+    s('movimentos', 'm1', { tipo: 'entrada', insumoId: 'f', loteId: 'l1', quantidade: 1000, valor: 10, data: '2026-12-01' });
+    s('lotes', 'antigo', { insumoId: 'f', qtd: 100, qtdAtual: 100, validade: '' });   // compra antiga: sem custo e sem movimento de entrada
+    t.get('Data').start(); t.root.$digest();
+    const roda = async p => { let r, erro; p.then(x => { r = x; }, e => { erro = e; }); await settle(t); return { r, erro }; };
+    return { t, Est: t.get('Est'), d: t.fb.dados, roda, L: 'lojas/L1/' };
+  }
+
+  test('corrige quantidade, validade e valor pago: lote, custo unitário e entrada de estoque mudam juntos', async () => {
+    const { Est, d, roda, L } = lote();
+    const { erro } = await roda(Est.ajustarLote('l1', { qtdAtual: 450, validade: '2027-02-01', valor: 12 }));
+    expect(erro).toBeUndefined();
+    expect(d[L + 'lotes/l1']).toMatchObject({ qtd: 1000, qtdAtual: 450, validade: '2027-02-01', fornecedor: 'Mercado' });   // o que não foi pedido não muda
+    expect(d[L + 'custos/l1']).toEqual({ loteId: 'l1', custo: 0.012 }); expect(d[L + 'movimentos/m1'].valor).toBe(12);
+  });
+  test('sem informar o valor, só quantidade e validade mudam (o custo continua)', async () => {
+    const { Est, d, roda, L } = lote();
+    await roda(Est.ajustarLote('l1', { qtdAtual: 0, validade: '', valor: '' }));
+    expect(d[L + 'lotes/l1']).toMatchObject({ qtdAtual: 0, validade: '' }); expect(d[L + 'custos/l1'].custo).toBe(0.01); expect(d[L + 'movimentos/m1'].valor).toBe(10);
+  });
+  test('compra antiga (sem entrada de estoque) aceita o valor sem criar movimento', async () => {
+    const { Est, d, roda, L } = lote(); const antes = Object.keys(d).filter(k => k.includes('/movimentos/')).length;
+    await roda(Est.ajustarLote('antigo', { qtdAtual: 80, validade: '2027-05-05', valor: 5 }));
+    expect(d[L + 'custos/antigo']).toEqual({ loteId: 'antigo', custo: 0.05 }); expect(Object.keys(d).filter(k => k.includes('/movimentos/')).length).toBe(antes);
+  });
+  test('o valor pago aparece no financeiro como compra (custo × quantidade comprada)', async () => {
+    const { t, Est, roda } = lote(); await roda(Est.ajustarLote('l1', { qtdAtual: 600, validade: '2027-01-10', valor: 30 }));
+    const Data = t.get('Data'); expect(Data.custos['l1'] * Data.lotes.find(l => l.id === 'l1').qtd).toBeCloseTo(30, 6);
+  });
+  test.each([
+    ['quantidade negativa', { qtdAtual: -1, validade: '' }, 'quantidade em estoque válida'],
+    ['quantidade em branco', { qtdAtual: '', validade: '' }, 'quantidade em estoque válida'],
+    ['quantidade que não é número', { qtdAtual: 'abc', validade: '' }, 'quantidade em estoque válida'],
+    ['mais do que foi comprado', { qtdAtual: 1001, validade: '' }, 'não pode passar do que foi comprado'],
+    ['data inválida (undefined)', { qtdAtual: 10, validade: undefined }, 'data de validade'],
+    ['data fora do padrão', { qtdAtual: 10, validade: '10/01/2027' }, 'data de validade'],
+    ['valor negativo', { qtdAtual: 10, validade: '', valor: -5 }, 'valor pago válido'],
+    ['valor que não é número', { qtdAtual: 10, validade: '', valor: 'x' }, 'valor pago válido']
+  ])('recusa %s e não grava nada', async (_, dados, msg) => {
+    const { Est, d, roda, L } = lote(); const antes = JSON.stringify(d);
+    const { erro } = await roda(Est.ajustarLote('l1', dados)); expect(erro.message).toContain(msg); expect(JSON.stringify(d)).toBe(antes);
+    expect(L).toBeDefined();
+  });
+  test('lote antigo sem a quantidade comprada: o limite e o custo usam o saldo atual', async () => {
+    const { t, Est, d, roda, L } = lote(); t.fb.semear(L + 'lotes/velho', { insumoId: 'f', qtdAtual: 40, validade: '' }); t.root.$digest();
+    expect((await roda(Est.ajustarLote('velho', { qtdAtual: 41, validade: '' }))).erro.message).toContain('não pode passar do que foi comprado');
+    await roda(Est.ajustarLote('velho', { qtdAtual: 40, validade: '', valor: 8 })); expect(d[L + 'custos/velho'].custo).toBe(0.2);
+  });
+  test('lote que não existe é recusado', async () => { const { Est, roda } = lote(); expect((await roda(Est.ajustarLote('nao-existe', { qtdAtual: 1, validade: '' }))).erro.message).toBe('Lote não encontrado.'); });
+  test('é atômico: se alguma gravação for negada, nada muda', async () => {
+    const { t, Est, d, roda, L } = lote(); t.fb.proibir(/movimentos\/m1$/); const antes = JSON.stringify(d);
+    const { erro } = await roda(Est.ajustarLote('l1', { qtdAtual: 1, validade: '2027-09-09', valor: 99 }));
+    expect(erro.code).toBe('permission-denied'); expect(JSON.stringify(d)).toBe(antes); expect(L).toBeDefined();
+  });
+  test('não gera movimento de saída nem de entrada novos (é correção, não consumo)', async () => {
+    const { Est, d, roda } = lote(); const movs = () => Object.keys(d).filter(k => k.includes('/movimentos/')).length, n = movs();
+    await roda(Est.ajustarLote('l1', { qtdAtual: 10, validade: '', valor: 1 })); expect(movs()).toBe(n);
+  });
+});
+

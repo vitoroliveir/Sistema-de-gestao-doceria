@@ -1,0 +1,7 @@
+melhorias
+1- no estoque atual eu quero poder alterar o valor do igrediente e a quantidade de em esoque e data de validade 
+3- na parte de produtos quando eu adicionar um produto eu quero que ele apareca a parte de 
+Preço,rende,receita inteira,custo/un,margem aparecera normal mas as observacao e igredites da receita so se clicar saiba mais e na hora de cadastra novo produto eu quero que ja possa tambem colocar os igredientes
+6- na parte de produtos eu quero que aparece o calculo de quando eu vou gastar com cada igediente em cada receita
+
+** faça testes automatizado e nao danifique o sistema e deixe o codigo mais simplis possivel se nao afetar o sistema

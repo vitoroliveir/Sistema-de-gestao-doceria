@@ -1,7 +1,27 @@
-<div class="page-intro"><span class="eyebrow">ACESSOS E PERFIS</span><h1>Equipe</h1><p>Cadastre pessoas, atribua funções e controle o acesso às áreas da doceria.</p></div>
-<tz-funcionario-form perms="$ctrl.perms" on-salvar="$ctrl.criar(dados)"></tz-funcionario-form>
-<tz-cartao titulo="Funcionários ({{ $ctrl.lista.length }})">
-  <p class="mut" ng-if="!$ctrl.lista.length">Nenhum funcionário cadastrado ainda.</p>
+<div class="page-intro"><span class="eyebrow">ACESSOS E PERFIS</span><h1>Equipe</h1><p>Cadastre pessoas, defina a função de cada uma e controle o que elas podem acessar na doceria.</p></div>
+
+<div class="equipe-barra">
+  <div class="equipe-contagem"><b>{{ $ctrl.lista.length }}</b><span>{{ $ctrl.lista.length === 1 ? 'pessoa com acesso' : 'pessoas com acesso' }} além de você</span></div>
+  <button type="button" class="p" ng-click="$ctrl.alternarForm()">{{ $ctrl.mostrarForm ? 'Fechar cadastro' : '+ Novo funcionário' }}</button>
+</div>
+
+<tz-funcionario-form ng-if="$ctrl.mostrarForm" perms="$ctrl.perms" on-salvar="$ctrl.criar(dados)" on-cancelar="$ctrl.alternarForm()"></tz-funcionario-form>
+
+<section class="equipe-lista" ng-if="$ctrl.lista.length" aria-label="Funcionários">
   <tz-funcionario-card ng-repeat="u in $ctrl.lista track by u.id" funcionario="u" perms="$ctrl.perms"
                        on-salvar="$ctrl.salvar(funcionario)" on-remover="$ctrl.remover(u)"></tz-funcionario-card>
+</section>
+
+<div class="equipe-vazio" ng-if="!$ctrl.lista.length">
+  <span class="equipe-vazio-icone" aria-hidden="true">👥</span>
+  <b>Nenhum funcionário cadastrado ainda</b>
+  <p>Cadastre quem trabalha com você e escolha o que cada pessoa pode ver e fazer no sistema.</p>
+  <button type="button" class="p" ng-if="!$ctrl.mostrarForm" ng-click="$ctrl.alternarForm()">+ Cadastrar o primeiro funcionário</button>
+</div>
+
+<tz-cartao titulo="Entenda os acessos">
+  <ul class="equipe-guia">
+    <li ng-repeat="p in $ctrl.perms track by p[0]"><b>{{ p[1] }}</b><span>{{ p[2] }}</span></li>
+  </ul>
+  <p class="mut">Você, como proprietária, sempre tem acesso a tudo. Quem sair da equipe perde o acesso assim que você clicar em Remover.</p>
 </tz-cartao>

@@ -9,10 +9,23 @@
       <td><input type="number" step="any" class="sm" aria-label="Estoque mínimo" ng-model="i.min" ng-blur="$ctrl.onMinimo({ item: i })" ng-disabled="!$ctrl.podeEditar"></td>
       <td>{{ i.validade | dataBr }}</td>
       <td ng-if="$ctrl.verCustos">{{ i.custoMedio | currency:'R$ ':2 }}/{{ i.un }}</td>
-      <td><div class="stock-item-actions action-pair" ng-if="$ctrl.podeEditar"><button type="button" class="s" ng-click="$ctrl.iniciarEdicao(i)">Editar</button><button type="button" class="s danger" ng-click="$ctrl.onExcluir({ item: i })">Excluir</button></div></td>
+      <td><div class="stock-item-actions action-pair" ng-if="$ctrl.podeEditar"><button type="button" class="s" ng-click="$ctrl.alternarAjuste(i)">Ajustar estoque</button><button type="button" class="s" ng-click="$ctrl.iniciarEdicao(i)">Editar</button><button type="button" class="s danger" ng-click="$ctrl.onExcluir({ item: i })">Excluir</button></div></td>
     </tr>
-    <tr ng-repeat-end ng-if="i.editando"><td ng-attr-colspan="{{ $ctrl.verCustos ? 6 : 5 }}"><form class="edit-inline" ng-submit="$ctrl.salvarEdicao(i)">
-      <label>Nome<input ng-model="i.edicao.nome" required></label><label>Marca<input ng-model="i.edicao.marca"></label><label>Fornecedor habitual<input ng-model="i.edicao.fornecedor"></label>
+    <tr ng-repeat-end ng-if="i.editando || $ctrl.ajustando[i.id]"><td ng-attr-colspan="{{ $ctrl.verCustos ? 6 : 5 }}">
+    <div class="lotes-ajuste" ng-if="$ctrl.ajustando[i.id]">
+      <p><b>Ajustar estoque de {{ i.nome }}</b><br><span class="mut">Corrija a contagem, a validade e o valor pago de cada lote. Para entrar mais produto, registre uma compra em Entrada.</span></p>
+      <p class="mut" ng-if="!i.lotes.length">Este item não tem lotes com saldo.</p>
+      <form class="edit-inline" ng-repeat="l in i.lotes track by l.id" ng-submit="$ctrl.salvarLote(l)" novalidate>
+        <div class="full"><b>Lote comprado em {{ l.data | dataBr }}</b> <span class="mut">· comprado: {{ l.qtd | number:2 }} {{ i.un }}</span></div>
+        <label>Quantidade em estoque ({{ i.un }})<input type="number" min="0" step="any" ng-model="$ctrl.edicoes[l.id].qtdAtual" required></label>
+        <label>Validade<input br-date ng-model="$ctrl.edicoes[l.id].validade" placeholder="dd/mm/aaaa"></label>
+        <label ng-if="$ctrl.verCustos && l.valor !== null">Valor pago no lote (R$)<input type="number" min="0" step="0.01" ng-model="$ctrl.edicoes[l.id].valor"></label>
+        <div class="full row"><button class="p">Salvar lote</button></div>
+      </form>
+      <button type="button" class="s" ng-click="$ctrl.alternarAjuste(i)">Fechar</button>
+    </div>
+    <form class="edit-inline" ng-if="i.editando" ng-submit="$ctrl.salvarEdicao(i)">
+      <label>Nome<input ng-model="i.edicao.nome" required></label><label>Marca<input ng-model="i.edicao.marca"></label><label>Fornecedor<input ng-model="i.edicao.fornecedor"></label>
       <label>Tipo<select ng-model="i.edicao.tipo"><option>Ingrediente</option><option>Embalagem</option><option>Material</option></select></label>
       <label>Unidade<select ng-model="i.edicao.un"><option>g</option><option>ml</option><option>un</option></select></label>
       <label>Estoque mínimo<input type="number" min="0" step="any" ng-model="i.edicao.min"></label>

@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  // Arrastar e soltar do quadro de encomendas (HTML5 drag and drop, sem biblioteca).
+  // Os cartões têm data-order-id e as colunas data-order-status; ao soltar, avisa o container com a nova etapa.
   angular.module('taiste.encomendas').directive('tzOrderBoard', function () {
     return {
       restrict: 'A',

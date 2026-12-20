@@ -1,0 +1,50 @@
+<tz-cartao titulo="Imposto do mês" ng-if="$ctrl.imp">
+  <p class="mut" ng-if="$ctrl.imp.regime === 'nenhum' && $ctrl.podeConfigurar">Escolha o regime da empresa em <b>Configurações fiscais</b>, logo abaixo, para ver quanto separar de imposto todo mês.</p>
+  <p class="mut" ng-if="$ctrl.imp.regime === 'nenhum' && !$ctrl.podeConfigurar">A dona da loja ainda não escolheu o regime da empresa, por isso não há estimativa de imposto.</p>
+
+  <!-- MEI: guia fixa mensal + acompanhamento do teto de faturamento do ano -->
+  <div ng-if="$ctrl.imp.regime === 'mei'">
+    <div class="fin-kpis">
+      <div class="metric destaque"><span>DAS-MEI de {{ $ctrl.imp.dasMei.total | currency:'R$ ':2 }}</span><b>{{ $ctrl.imp.dasMei.total | currency:'R$ ':2 }}</b>
+        <small>vence em {{ $ctrl.imp.vencimento | dataBr }} · valor fixo, mesmo sem vendas</small></div>
+      <div class="metric"><span>Faturamento de {{ $ctrl.imp.ano }}</span><b>{{ $ctrl.imp.mei.usado | currency:'R$ ':2 }}</b><small>limite {{ $ctrl.imp.mei.limite | currency:'R$ ':2 }}</small></div>
+      <div class="metric"><span>Ainda cabe no limite</span><b>{{ $ctrl.imp.mei.restante | currency:'R$ ':2 }}</b><small>projeção do ano: {{ $ctrl.imp.mei.projecao | currency:'R$ ':2 }}</small></div>
+    </div>
+    <div class="barra barra-limite" ng-class="'barra-' + $ctrl.imp.mei.situacao"><i ng-style="{width: ([$ctrl.imp.mei.pct * 100, 100] | minimo) + '%'}"></i></div>
+    <p ng-class="{warn: $ctrl.imp.mei.situacao !== 'ok'}">{{ $ctrl.imp.mei.pct | percent:0 }} do limite usado. {{ $ctrl.imp.mei.mensagem }}</p>
+    <p class="mut">DAS: {{ $ctrl.imp.dasMei.inss | currency:'R$ ':2 }} de INSS (5% do salário mínimo de {{ $ctrl.imp.dasMei.salarioMinimo | currency:'R$ ':2 }}) + {{ $ctrl.imp.dasMei.icms | currency:'R$ ':2 }} de ICMS.
+      <span ng-if="$ctrl.imp.dasMei.estimado">O salário mínimo de {{ $ctrl.imp.ano }} ainda não está cadastrado; o cálculo usa o de {{ $ctrl.imp.dasMei.baseAno }} e a guia muda quando o decreto sair.</span></p>
+    <p class="mut">Teto do MEI pela Lei Complementar 238/2026: R$ 81 mil em 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028. <span ng-if="!$ctrl.imp.mei.limiteExato">O limite de {{ $ctrl.imp.ano }} ainda não está cadastrado; usando o último conhecido.</span></p>
+  </div>
+
+  <!-- Simples Nacional: alíquota efetiva pela receita dos últimos 12 meses -->
+  <div ng-if="$ctrl.imp.simples">
+    <p class="warn" ng-if="$ctrl.imp.simples.foraDoSimples">A receita dos últimos 12 meses passou de R$ 4,8 milhões, o teto do Simples Nacional. Fale com o contador.</p>
+    <div class="finance-grid" ng-if="!$ctrl.imp.simples.foraDoSimples">
+      <div class="metric destaque"><span>DAS estimado do mês</span><b>{{ $ctrl.imp.das | currency:'R$ ':2 }}</b><small>vence em {{ $ctrl.imp.vencimento | dataBr }} · separe este valor</small></div>
+      <div class="metric"><span>Faturamento do mês</span><b>{{ $ctrl.imp.receitaMes | currency:'R$ ':2 }}</b></div>
+      <div class="metric"><span>Alíquota efetiva</span><b>{{ $ctrl.imp.simples.efetiva | percent:2 }}</b><small>{{ $ctrl.imp.simples.faixa }}ª faixa · nominal {{ $ctrl.imp.simples.nominal | percent:2 }}</small></div>
+      <div class="metric"><span>Receita dos últimos 12 meses</span><b>{{ $ctrl.imp.rbt.valor | currency:'R$ ':2 }}</b>
+        <small ng-if="$ctrl.imp.rbt.base === '12meses'">soma dos 12 meses anteriores</small>
+        <small ng-if="$ctrl.imp.rbt.base === 'proporcional'">projetada pela média de {{ $ctrl.imp.rbt.meses }} mês(es) de vendas</small>
+        <small ng-if="$ctrl.imp.rbt.base === 'mes'">projetada pelo mês atual × 12 (ainda sem histórico)</small></div>
+    </div>
+  </div>
+
+  <p class="mut" ng-if="$ctrl.imp.regime !== 'nenhum'">{{ $ctrl.imp.aviso }}</p>
+
+</tz-cartao>
+
+<!-- Configurações: só a dona -->
+<tz-cartao titulo="Configurações fiscais" ng-if="$ctrl.imp && $ctrl.podeConfigurar && $ctrl.form">
+  <p class="mut">Escolha o regime da empresa para calcular o imposto do mês. Em caso de dúvida, pergunte ao seu contador.</p>
+  <form class="fin-form" ng-submit="$ctrl.salvar()" novalidate>
+    <label>Regime da empresa
+      <select ng-model="$ctrl.form.regime" ng-options="r.chave as r.nome for r in $ctrl.regimes"></select></label>
+    <label>Taxa da maquininha no cartão (%)
+      <input type="number" min="0" max="20" step="0.01" ng-model="$ctrl.form.taxaCartao" placeholder="0"></label>
+    <label ng-if="$ctrl.form.regime === 'mei'">Início da atividade (para o limite proporcional no 1º ano)
+      <input br-date ng-model="$ctrl.form.inicioAtividade" placeholder="dd/mm/aaaa"></label>
+    <button class="p fin-form-botao" type="submit">Salvar configurações</button>
+  </form>
+</tz-cartao>

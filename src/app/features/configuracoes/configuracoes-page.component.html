@@ -1,0 +1,6 @@
+<div class="page-intro"><span class="eyebrow">MINHA CONTA</span><h1>Configurações</h1><p>Atualize os seus dados de acesso e mantenha a sua conta segura.</p></div>
+
+<div class="config-grade">
+  <tz-perfil-form perfil="$ctrl.auth.perfil" email="$ctrl.auth.user.email" on-salvar="$ctrl.salvarPerfil(dados)"></tz-perfil-form>
+  <tz-senha-form on-salvar="$ctrl.alterarSenha(dados)"></tz-senha-form>
+</div>

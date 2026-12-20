@@ -14,7 +14,8 @@
           if (!v) return '';
           var m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v); if (!m) return undefined;
           var d = new Date(+m[3], m[2] - 1, +m[1]);
-          return d.getMonth() === m[2] - 1 && d.getDate() === +m[1] ? m[3] + '-' + m[2] + '-' + m[1] : undefined;
+          // recusa dia/mês que não existem (31/02) e anos absurdos (0001)
+          return +m[3] >= 1900 && d.getMonth() === m[2] - 1 && d.getDate() === +m[1] ? m[3] + '-' + m[2] + '-' + m[1] : undefined;
         });
         ctrl.$formatters.push(function (v) { return v ? v.split('-').reverse().join('/') : ''; });
       }
